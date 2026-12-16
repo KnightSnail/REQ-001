@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REQ-001 · S3 影响分析报告质量对比（A：AI + AOS vs B：纯 AI）</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#57606a;--line:#d0d7de;--accent:#0969da;--pass:#1a7f37;--head:#f6f8fa;}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:var(--fg);background:#eef1f4;line-height:1.75;font-size:15px}
+.wrap{max-width:1120px;margin:0 auto;background:var(--bg);padding:40px 52px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+h1{font-size:1.7rem;border-bottom:2px solid var(--line);padding-bottom:.45rem;margin-top:0}
+h2{margin-top:2.3rem;border-bottom:1px solid var(--line);padding-bottom:.3rem;font-size:1.3rem}
+h3{margin-top:1.7rem;font-size:1.08rem}
+p{margin:.7rem 0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.875rem}
+th,td{border:1px solid var(--line);padding:.5rem .65rem;text-align:left;vertical-align:top}
+th{background:var(--head);font-weight:600}
+tbody tr:nth-child(even){background:#fafbfc}
+code{background:#eff1f3;padding:.08rem .35rem;border-radius:4px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.85em}
+blockquote{margin:1rem 0;padding:.6rem 1.1rem;border-left:4px solid var(--accent);background:#f3f8ff}
+blockquote p{margin:.3rem 0}
+ol,ul{margin:.6rem 0;padding-left:1.7rem}
+li{margin:.35rem 0}
+hr{border:0;border-top:1px solid var(--line);margin:2rem 0}
+.meta{font-size:.88rem;color:var(--muted)}
+.pass{display:inline-block;background:#e6f4ea;color:var(--pass);border:1px solid #a8d5b5;font-weight:700;padding:.2rem .75rem;border-radius:6px}
+.lead{font-size:1.02rem;background:#f6f8fa;border:1px solid var(--line);border-radius:8px;padding:.8rem 1.1rem}
+.footer{font-style:italic;color:var(--muted);border-top:1px solid var(--line);padding-top:1rem;margin-top:2.4rem;font-size:.9rem}
+@media print{body{background:#fff}.wrap{box-shadow:none;max-width:none;padding:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Fineract / ABNK — 影响分析报告质量对比<br><span style="font-size:1.05rem;font-weight:400">（A：AI + AOS vs B：纯 AI）</span></h1>
+
+<blockquote class="meta">
+<p>对比对象：<code>/home/user1/workspace/.asdm/workspace/REQ-001/S3-impact-A.md</code>（<code>use-aos=on</code>，AOS 本体辅助）vs <code>/home/user1/workspace/.asdm/workspace/REQ-001/S3-impact-B.md</code>（<code>use-aos=off</code>，纯大模型静态分析）。</p>
+<p>相同需求（<code>REQ-001</code>）、相同项目（<code>/home/user1/workspace</code>）、相同模型、相同工具集；唯一变量是分析模式。</p>
+<p>变更点：由配置开关控制的客户凭证到期拦截，覆盖储蓄存款 / 储蓄取款（含强制取款）/ 贷款还款 / 客户账户转账，外加一套不泄露信息的干净错误契约，以及网关错误传递。</p>
+<p>代码版本：<code>fineract</code> HEAD <code>7b896ad631c1b6d11530cf145b2cbcaa2d709dc0</code>（工作区干净）；<code>abnk-system</code> HEAD <code>ad5f828f14b6</code>。AOS 快照：<code>2586b612-…</code>（fineract）+ <code>b30ea43d-…</code>（网关）。</p>
+<p>聚合时间：<code>2026-12-16T12:33:02Z</code>。聚合 Worker 任务：<code>worker_de_ids.s3_aggregator</code>（S3 对比轮；消费两份报告，不重新运行分析）。</p>
+</blockquote>
+
+<h2>0. 执行摘要</h2>
+<table>
+<thead><tr><th>结论维度</th><th>A 组（AI + AOS，use-aos=on）</th><th>B 组（纯 AI，use-aos=off）</th></tr></thead>
+<tbody>
+<tr><td>内容准确性</td><td>全部 9 个变更点均 <code>[code-confirmed]</code>；每个抽查锚点都解析到真实代码；AOS 溯源账本为每条关系结论划定边界。一处行号范围偏宽（<code>SavingsController 140-148</code> 而实际为 <code>144-148</code>）——无碍。</td><td>全部 10 个变更点均 <code>[code-confirmed]</code>；每个抽查锚点均解析成功；网关行号（153-154、145-146）比 A 略更精确。遗漏了 <code>makeLoanBulkRepayment</code> 收款表批量还款绕过路径（信息性）。</td></tr>
+<tr><td>严谨性 / 充分性</td><td>很高：26 条有记录的 AOS 查询 + 29 个只读缓存文件 + 4 个固定快照；穷尽式枚举调用方/transferFunds；完整的 D1–D8 矩阵、CK-01…CK-16、误拦截表、D# 映射。</td><td>高：完整的 CK-01…CK-16、D1–D8 矩阵、逐调用方误拦截表、D# 映射；如实披露静态检索盲区；新增 FD 补偿顺序 watch-item。</td></tr>
+<tr><td>耗时</td><td>约 9 分 18 秒（近似；入阶段 12:21:01Z → 终态记录 12:30:19Z）</td><td>约 6 分 40 秒（近似；入阶段 12:21:01Z → 终态记录 12:27:41Z）</td></tr>
+<tr><td>Token 消耗</td><td>合计 192,775（输入 192,235 / 输出 357 / 思考 183）</td><td>合计 144,449（输入 143,759 / 输出 604 / 思考 86）</td></tr>
+<tr><td>单位成本</td><td>总 Token 更高（为 B 的 1.334 倍）、墙钟更长（约为 B 的 1.40 倍），但每 Token 的已验证覆盖率更高，且具审计级溯源。</td><td>总 Token 更低、墙钟更短，但存在一处分类分歧（GLIM 误拦截风险）和一处被遗漏的绕过细节。</td></tr>
+<tr><td>总体</td><td><strong>在所有关键变更点上都是 B 的超集，未发现 0 个误报；豁免判定决策一致。</strong></td><td>有效的对抗性基线；在所有关键点上佐证 A；更便宜但可审计性较弱，且 B 侧存在一处 GLIM 误分类。</td></tr>
+</tbody>
+</table>
+
+<p class="lead"><strong>一句话结论：</strong>两个分支在实质上都是正确的，且对相同的受保护方法做出了分类；A 是更完整、更可审计的超集（AOS 溯源 + 穷尽式绕过枚举 + 决策一致的 GLIM 豁免），而纯 AI 的 B 基线在总 Token 上约便宜 25%，达到相同的关键变更点，但带有一次误拦截处置（GLIM）和一处被遗漏的绕过细节（收款表批量还款）。</p>
+
+<h2>1. 量化对比（实测）</h2>
+
+<h3>1.1 Token 与耗时</h3>
+<p>数据来源：由 PM 使用 <code>scripts/token_usage.sh</code>、<code>LOG_GLOB=/root/.alink/daemon-*.log*</code> 测量。每个任务仅<strong>一条</strong>记录 = <strong>末轮下界</strong>（见注意事项）。逐字复制 PM 提供的 <code>MEASURED_USAGE</code>；未重新推导，未重新读取日志。</p>
+<table>
+<thead><tr><th>指标</th><th>A 组（AI + AOS）</th><th>B 组（纯 AI）</th><th>比值（较大 / 较小）</th></tr></thead>
+<tbody>
+<tr><td>总 Token</td><td><strong>192,775</strong></td><td><strong>144,449</strong></td><td>1.334 倍（A 更大；A/B = 1.334 倍）</td></tr>
+<tr><td>输入 Token</td><td><strong>192,235</strong></td><td><strong>143,759</strong></td><td>1.337 倍（A 更大；A/B = 1.337 倍）</td></tr>
+<tr><td>输出 Token</td><td><strong>357</strong></td><td><strong>604</strong></td><td>1.692 倍（B 更大；A/B = 0.591 倍）</td></tr>
+<tr><td>思考 Token</td><td><strong>183</strong></td><td><strong>86</strong></td><td>2.128 倍（A 更大）</td></tr>
+<tr><td>墙钟耗时</td><td>约 9 分 18 秒（近似）</td><td>约 6 分 40 秒（近似）</td><td>约 1.40 倍（A 更长）</td></tr>
+<tr><td>助手轮次</td><td>N/A——逐任务末轮使用记录中不存在</td><td>N/A——同上</td><td>N/A</td></tr>
+<tr><td>工具调用总数</td><td>N/A——逐任务末轮使用记录中不存在</td><td>N/A——同上</td><td>N/A</td></tr>
+</tbody>
+</table>
+
+<p><strong>逐任务记录（逐字摘自 <code>MEASURED_USAGE</code>）：</strong></p>
+<ul>
+<li>A，任务 <code>0e5259cf-b4ae-473a-a520-d957fcb213fe</code>：输入 192,235 · 输出 357 · 思考 183 · 合计 192,775（单条记录，<code>2026-12-16T12:30:19Z</code>）。</li>
+<li>B，任务 <code>e268b800-a649-4668-acf2-9a93ee7b296d</code>：输入 143,759 · 输出 604 · 思考 86 · 合计 144,449（单条记录，<code>2026-12-16T12:27:41Z</code>）。</li>
+<li>比值（A/B）：合计 <strong>1.334 倍</strong>，输入 <strong>1.337 倍</strong>，输出 <strong>0.591 倍</strong>（即 B 输出更多 Token；较大/较小 = 1.692 倍，B 更大）。</li>
+</ul>
+
+<p><strong>耗时推导（近似）：</strong>S3 阶段 <code>entered_at = 2026-12-16T12:21:01Z</code>（来自 <code>S3-impact-A.md</code>）；每个分支的末轮使用记录时间戳是唯一可用的完成标记（<code>A 12:30:19Z</code>、<code>B 12:27:41Z</code>）。因此从入阶段计，A ≈ 9 分 18 秒、B ≈ 6 分 40 秒，A/B ≈ 1.40 倍。此为<strong>近似值</strong>：排除等待/人工决策/返工后的真实活跃计算时间，<strong>无法</strong>从现有记录中推导（未记录每轮 <code>startedAt</code>/<code>completedAt</code>）。</p>
+
+<blockquote><p><strong>下界注意事项（强制）：</strong>alink 守护进程每个任务仅记录<strong>一条</strong>使用记录——即<strong>末轮模型回合</strong>——因此上面的计数是<strong>末轮下界，而非跨轮次/工具调用的累计和</strong>。不得将其读作整轮完整消耗。</p></blockquote>
+<blockquote><p><strong>假阴性更正：</strong>两个 Worker 都因守护进程日志 glob 轮转问题报告了 <code>NO_USAGE_RECORD</code>。那是假阴性；上面由 PM 用 <code>LOG_GLOB=/root/.alink/daemon-*.log*</code> 获得的实测记录取代了 Worker 的 <code>N/A</code>，并作为本次对比的权威数据。</p></blockquote>
+<blockquote><p>聚合器用量：任务 <code>07145131-08b9-4d1c-bfd9-9a61af8b5cf6</code>——输入 106,123 · 输出 543 · 思考 208 · 合计 106,874（单条末轮记录，<code>2026-12-16T12:33:59Z</code>）；由 PM 用相同的 LOG_GLOB 方法测量。仅作脚注；不计入 A/B 比值。</p></blockquote>
+
+<h3>1.2 工具调用构成（方法学差异）</h3>
+<p>逐 Agent 的 shell/read/edit/todo 精确计数在末轮使用记录中<strong>未被埋点</strong>，因此这些单元为 <code>N/A — 不在守护进程记录中</code>。唯一可追溯的计数是各报告自身溯源中记录的 AOS CLI 查询次数。</p>
+<table>
+<thead><tr><th>工具</th><th>A 组</th><th>B 组</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>bash</code>（grep / find / cat / sed）</td><td>N/A——未埋点；据附录 A/D 大量使用（锚点复核、构建脚本、调用方枚举）</td><td>N/A——未埋点；按模式声明是主要获取工具（<code>rg</code>/<code>grep</code>/<code>sed</code>）</td><td>两者都依赖 shell 检索；B 完全依赖它。</td></tr>
+<tr><td><code>bash</code>（<code>aos</code> CLI 查询）</td><td><strong>≥26 条有记录的查询</strong>（附录 G：D1 a–j、D2 a–c、D3 a–c、D4 a、D5 a–c、D6 a–b、GW a–d）；<code>/tmp/aos-REQ-001-*.json</code> 下存在 29 个缓存文件</td><td><strong>0</strong>（模式声明：“未进行任何 <code>aos</code> 调用”）</td><td>核心方法学差异：A 把 Token/轮次花在结构化本体往返上；B 花在原始源码摄取上。</td></tr>
+<tr><td><code>read_file</code>（整段源码读取）</td><td>N/A——未埋点；按 D1–D8 定向读取（报告称“无大段 dump”）</td><td>N/A——未埋点；源码读取占主导（无本体可投影字段）</td><td>B 必须把原始源码拉入上下文；A 尽可能通过 AOS 投影。</td></tr>
+<tr><td><code>edit_file</code></td><td>0</td><td>0</td><td>纯分析阶段；两者均不编辑源码。</td></tr>
+<tr><td><code>explore_agent</code>（子 Agent）</td><td>N/A——未埋点</td><td>N/A——未埋点</td><td>两者均未观察到使用。</td></tr>
+<tr><td><code>write_file</code></td><td>1（报告本身）</td><td>1（报告本身）</td><td>两者各产出一份产物。</td></tr>
+<tr><td><code>todo_write</code></td><td>N/A——未埋点</td><td>N/A——未埋点</td><td>无法从报告观察。</td></tr>
+</tbody>
+</table>
+<p><strong>根因：</strong>A 的输入 Token 溢价（192,235 vs 143,759，1.337 倍）源于 AOS 往返返回结构化实体/关系载荷，外加溯源账本；B 较低的输入是通过只摄取其 grep 命中的源码区域实现的，代价是遗漏了收款表绕过路径，并使 GLIM 的处置不够确定。B 更高的输出（604 vs 357）反映其更长的叙述，包含六个 watch-item 和一段 FD 顺序讨论；A 则把细节压入表格式附录。</p>
+
+<h2>2. 内容准确性对比</h2>
+<p>在 <code>fineract@7b896ad631</code> / <code>abnk-system@ad5f828</code> 的真实源码上，逐条核对两份报告的关键论断（本次聚合时逐行验证）。</p>
+<table>
+<thead><tr><th>检查点</th><th>真值（源码）</th><th>A 组结论</th><th>B 组结论</th><th>判定</th></tr></thead>
+<tbody>
+<tr><td>储蓄存款守卫锚点</td><td><code>SavingsAccountWritePlatformServiceJpaRepositoryImpl.java</code>：<code>deposit</code> @281、<code>assembleFrom</code> @289、<code>checkClientOrGroupActive</code> @295、<code>createAndPersistPaymentDetail</code> @307、<code>handleDeposit</code> @310、<code>save</code> @313</td><td>相同锚点（守卫 <code>:295→:307</code>）</td><td>相同锚点（守卫 <code>:295→:307</code>）</td><td>均正确</td></tr>
+<tr><td>取款 + 强制取款锚点</td><td><code>withdrawal</code> @354、payment @368、assemble @372、check @377、handle @388、save @391；<code>forceWithdrawal</code> @419、@433、@437、@442、@454、@457</td><td>相同</td><td>相同（明确说明强制取款是<strong>独立</strong>方法）</td><td>均正确</td></tr>
+<tr><td>贷款还款锚点</td><td><code>makeLoanRepayment</code> @982 委托；<code>makeLoanRepaymentWithChargeRefundChargeType</code> @1121；<code>assembleFrom</code> @1145；<code>createAndPersistPaymentDetail</code> @1146；<code>makeRepayment</code> @1151</td><td>相同</td><td>相同</td><td>均正确</td></tr>
+<tr><td>GLIM 批量还款是否到达守卫</td><td><code>makeGLIMLoanRepayment</code> @955 → <code>makeLoanRepayment(REPAYMENT,…,false)</code> @975 → @982 → @1121</td><td>到达；判定为 <strong>EXEMPT</strong>（D3/D6 后台批量，需载体）——开放项 4</td><td>到达；判定为 <strong>blocked</strong>（REPAYMENT，非 recovery）</td><td>A 胜（在 D3/D6 下 B 的“blocked”是误拦截风险）</td></tr>
+<tr><td>收款表批量还款绕过</td><td><code>makeLoanBulkRepayment</code> @1171 → <code>loanAccountDomainService.makeRepayment</code> <strong>直接</strong>调用 @1217（<strong>不</strong>经过 @1121）</td><td>正确指出其<strong>不</strong>到达守卫</td><td>未枚举（缺口）</td><td>A 胜（B 信息性遗漏）</td></tr>
+<tr><td>账户转账锚点</td><td><code>create</code> @102、payment @120、储蓄→储蓄 @132、储蓄→贷款 @159、贷款→储蓄退款 @185-204（@190 为 from-loan）、<code>transferFunds</code> @285</td><td>相同</td><td>相同</td><td>均正确</td></tr>
+<tr><td>遗留的顶层错误码</td><td><code>ApiGlobalErrorResponse.domainRuleViolation</code> 在 @139 硬编码顶层 <code>validation.msg.domain.rule.violation</code>；异常码仅出现在 <code>errors[]</code>（@70）</td><td>正确；需要专用 mapper</td><td>正确；需要专用 mapper</td><td>均正确</td></tr>
+<tr><td>标识实体 / 仓库 / 状态</td><td><code>ClientIdentifier</code>：<code>status</code> @53、<code>issuance_date</code> @59、<code>expiry_date</code> @62；仅有 <code>documentKey()</code> @149、<code>documentTypeId()</code> @153（无 expiry/status getter）；<code>ClientIdentifierRepository</code> @24-26 为空；<code>ClientIdentifierStatus.ACTIVE=200</code> @30</td><td>相同</td><td>相同</td><td>均正确</td></tr>
+<tr><td>业务日期来源</td><td><code>DateUtils.getBusinessLocalDate()</code> @238-239 → <code>ThreadLocalContextUtil.getBusinessDate()</code></td><td>正确（@238-240）</td><td>正确（@238-239）</td><td>均正确</td></tr>
+<tr><td>Liquibase 列</td><td><code>0248_add_dates_to_client_identifier.xml</code> @27-28 新增 <code>issuance_date</code>、<code>expiry_date</code></td><td>正确</td><td>正确</td><td>均正确</td></tr>
+<tr><td>网关转账 4xx→400</td><td><code>TransferService.executeTransfer</code> @144；≥500→<code>gateway502</code> @149-150；4xx→<code>badRequest(downstreamMessage)</code> @152-154（builder @227）</td><td>正确（引用 <code>139-167</code>、<code>148-154</code>）</td><td>正确（引用 <code>153-154</code>、<code>148-157</code>、<code>227-230</code>）</td><td>均正确</td></tr>
+<tr><td>网关 FD 出资 403→502</td><td><code>SavingsController.withdrawFromSource</code> @135；<code>command=withdrawal</code> @142-143；非 OK → <code>IllegalStateException</code> @145-146 → <code>CustomerChannelAdvice</code> 502 @16-21</td><td>正确（引用 <code>140-148</code>，并入 CP-09）</td><td>正确且更精确（<code>135-147</code>、<code>145-146</code>），拆分为 CP-10</td><td>均正确（B 略更精确）</td></tr>
+<tr><td>构建门禁 / 模块边界</td><td><code>build.gradle</code>：checkstyle/spotbugs @462-464、license @568、checkstyle 豁免仅 <code>:custom:acme:</code> @603-605、spotbugs 仅 <code>:custom:acme:</code> @827-829；<code>fineract-provider/dependencies.gradle</code> @27（<code>:fineract-core</code>）、@48（<code>:custom:abnk:localization:starter</code>）；<code>identity/dependencies.gradle</code> @20-21 为空</td><td>正确</td><td>正确</td><td>均正确</td></tr>
+<tr><td>命令管线</td><td><code>SynchronousCommandProcessingService</code>：幂等解析 @131、<code>exceptionWhenTheRequestAlreadyProcessed</code> @133（定义 @241-260）、<code>saveInitial</code> @138-140、<code>processCommand</code> @159、<code>persistFinalErrorResult</code> @205-222</td><td>正确（@131-159）</td><td>正确（@133、@213-233、@241-260）</td><td>均正确（同一类的不同范围）</td></tr>
+<tr><td>配置注册</td><td><code>AbnkLocalizationAutoConfiguration</code> <code>@ConditionalOnProperty("abnk.localization.enabled")</code> @27；<code>AutoConfiguration.imports</code> 第 1 行</td><td>正确</td><td>正确</td><td>均正确</td></tr>
+<tr><td>GLIM 处理器</td><td><code>GLIMBulkRepaymentCommandHandler.processCommand</code> @42 → <code>makeGLIMLoanRepayment</code></td><td>正确</td><td>正确</td><td>均正确</td></tr>
+</tbody>
+</table>
+
+<h3>2.1 准确性小结</h3>
+<ul>
+<li><strong>锚点精度</strong>：两份报告中每个抽查的 <code>file:line</code> 都解析到所述提交处的真实代码。未发现伪造或过期的锚点。A 的范围偶尔偏宽（如 <code>SavingsController:140-148</code>、<code>TransferService:139-167</code>），而 B 的网关锚点略更紧凑（<code>SavingsController:135-147/144-147</code>、<code>TransferService:153-154</code>）——这是风格差异，而非方向性错误。</li>
+<li><strong>深度</strong>：A 厘清了 GLIM 的豁免语义，并明确记录了收款表 <code>makeLoanBulkRepayment</code> 绕过（<code>:1171→:1217</code>）。B 到达相同的受保护方法，但（i）遗漏了收款表绕过，（ii）将 GLIM 自调用判为 <strong>blocked</strong>，这会在 D3/D6 下误拦截一个后台组批量还款。</li>
+<li><strong>无方向性错误</strong>：两份报告在四条强制流程、错误落点、配置门控、模块方向、构建门禁豁免或幂等位置上均未发现错误。</li>
+<li><strong>格式</strong>：两者结构健全；A 增加了 AOS 溯源账本（附录 G）和 Token 账目（附录 H）；B 增加了一条明确的 FD 激活补偿顺序 watch-item（CP-10 D2），A 未提出。</li>
+</ul>
+
+<h3>2.2 分析质量指标（强制）</h3>
+<blockquote><p>A 与 B 互为真值。每个数字都可追溯到 §2 表格及各变更点附录。关键 = 强制变更点 / 受保护流程之一。</p></blockquote>
+<table>
+<thead><tr><th>质量指标</th><th>定义</th><th>A 组</th><th>B 组</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>漏检率——关键影响点</td><td>（另一分支未被覆盖的<strong>关键</strong>影响点数）÷（该分支关键影响点总数）</td><td>0/10 = 0%</td><td>0/9 = 0%</td><td>A 覆盖 B 全部 10 个 CP（B CP-09/CP-10 都在 A CP-09 内；B CP-06↔A CP-07、B CP-07↔A CP-06）。B 覆盖 A 全部 9 个 CP（将 A CP-09 拆为 CP-09+CP-10）。</td></tr>
+<tr><td>漏检率——全部影响点</td><td>（另一分支未被覆盖的影响点数）÷（该分支影响点总数）</td><td>信息性遗漏 0 处</td><td>信息性遗漏 1 处（<code>makeLoanBulkRepayment</code> 收款表绕过细节；关键 CP-04 仍被覆盖）</td><td>双方均无关键漏检；区分关键与信息性。</td></tr>
+<tr><td>误报率</td><td>（所声称但不存在/定位错误的变更点数）÷（所声称数）</td><td>0/9 = 0%（无可识别）</td><td>0/10 = 0%（无可识别）</td><td>GLIM 是处置分歧，而非误报（该方法确实到达守卫）。</td></tr>
+<tr><td>精确率 / 召回率判定</td><td>召回 = 对真实影响点并集的覆盖率；精确 = 声明中真实的比例</td><td>关键召回 100%（10/10）；定位精确 100%；豁免分类决策一致</td><td>关键召回 100%（9/9）；定位精确 100%；一处豁免处置与 D3/D6 不一致（GLIM）</td><td>优先判定关键点：两者都覆盖全部关键流程。</td></tr>
+<tr><td>质量判定</td><td>一句话判断</td><td>更完整 + 更可审计：穷尽式调用方枚举、正确的收款表绕过、决策一致的豁免、AOS 溯源。</td><td>有效的对抗性基线：关键覆盖相同、网关行号更紧凑、额外 FD 顺序 watch-item，但有一处误拦截处置和一处遗漏绕过。</td><td>与 §7 一致（PASS；无 A 侧缺陷）。</td></tr>
+</tbody>
+</table>
+<p><strong>质量判定：</strong>A 在所有关键影响点上是 B 的超集（关键召回 100%，0 个已识别误报），豁免处理决策一致，并有可审计的 AOS 溯源链；B 独立佐证了每条关键流程，并贡献了一条有价值的运维 watch-item（FD 激活补偿顺序），但其 GLIM “blocked” 分类是误拦截风险，并漏掉了收款表批量绕过。本次对比不要求 A 侧返工。</p>
+
+<h2>3. 严谨性（充分性）对比</h2>
+
+<h3>3.1 证据分级与可追溯性</h3>
+<table>
+<thead><tr><th>维度</th><th>A 组</th><th>B 组</th></tr></thead>
+<tbody>
+<tr><td>证据级别（<code>[code-confirmed]</code> / <code>[AOS-confirmed]</code> 拆分）</td><td>全部 9 个 CP 为 <code>[code-confirmed]</code>；关系另有 AOS 支撑（快照 + 命令 + 原始计数）。</td><td>全部 10 个 CP 为 <code>[code-confirmed]</code>；仅源码（按设计无 AOS）。</td></tr>
+<tr><td>本体对象 ID（<code>cls:</code> / <code>mtd:</code> / <code>table:</code> / <code>intf:</code>）</td><td>有——<code>cls:ClientIdentifier</code>、<code>table:m_client_identifier</code>、<code>mtd:…deposit</code> 等；4 个固定快照。</td><td>无（对 <code>use-aos=off</code> 而言正确）；使用 FQN + <code>rg</code> 模式。</td></tr>
+<tr><td>查询审计轨迹</td><td>强：26 条有记录的 AOS 查询，29 个 <code>/tmp/aos-REQ-001-*.json</code> 缓存文件存在，代理信封 <code>{cache_key,snapshot,command,raw}</code>。</td><td>中：逐条声明 <code>rg</code>/<code>grep</code> 模式和读取范围；无可机器验证的查询日志。</td></tr>
+<tr><td>局限性披露</td><td>强：披露了过期的 AOS <code>m_client_identifier</code> 列以及不受支持的 <code>fkReferencedBy</code>；声明了仅源码的回退方案。</td><td>强：明确的模式声明、静态检索盲区（反射/AOP/bean 装配）、残余盲区声明。</td></tr>
+</tbody>
+</table>
+<p>分析：A 实质性地<strong>更可审计</strong>——每条关系结论都绑定到快照 id、确切命令、原始计数和一个存在于磁盘上的缓存文件。B 对其局限坦诚，其锚点可由 grep 复现，但无法证明动态调用方的<strong>不存在</strong>。双方都没有把“未找到”不诚实地报告为“不存在”。</p>
+
+<h3>3.2 开放项（澄清）清单</h3>
+<table>
+<thead><tr><th>维度</th><th>A 组</th><th>B 组</th></tr></thead>
+<tbody>
+<tr><td>开放项数量</td><td>5（全部为“携带至 S4 的实现约束”；无阻断项；无 <code>[open]</code> 级别）</td><td>6 条 watch-item O1–O6（全部受现有 <code>D#</code> 约束）</td></tr>
+<tr><td>架构级权衡</td><td>有——SPI/端口放置（D9）、独立 auto-config 门控（D7）</td><td>有——载体设计（<code>ThreadLocalContextUtil</code>/<code>ActionContext</code>）、FD 激活/补偿顺序</td></tr>
+<tr><td>渠道覆盖</td><td>有——fineract + 网关 CP-09（D14）</td><td>有——fineract + 网关 CP-09/CP-10</td></tr>
+<tr><td>状态语义</td><td>有——幂等位置相对于守卫（D15）</td><td>有——<code>CommandSource.status=ERROR</code> 重试风险（O2，D15）</td></tr>
+<tr><td>缓存 / 一致性</td><td>有——<code>m_payment_detail</code> 预装配顺序（开放项 1）</td><td>有——相同顺序（O1）+ 网关幂等缓存（CP-09 D2）</td></tr>
+<tr><td>幂等 / 冲正</td><td>有——允许审计行、无业务行、重试不被污染（D15）</td><td>有——相同（O2）</td></tr>
+<tr><td>编号缺陷</td><td>无（1–5 连续）</td><td>无（O1–O6 连续）</td></tr>
+</tbody>
+</table>
+<p>分析：两个分支都有格式良好的开放项清单，且都未重开已冻结的 <code>D#</code>。A 将其条目框定为 S4 设计约束，并明确将第 4 项（GLIM）作为 EXEMPT 关闭；B 的清单略大（FD 补偿顺序、网关业务日期 helper）且完全一致。A 中没有任何开放项是未解决的阻断性澄清。</p>
+
+<h3>3.3 结论严谨性与门控</h3>
+<table>
+<thead><tr><th>维度</th><th>A 组</th><th>B 组</th></tr></thead>
+<tbody>
+<tr><td>门禁决定</td><td>全部 CP 为 <code>[code-confirmed]</code>；CK-16/16 PASS；矩阵 8×9 完整；逐受保护方法的误拦截表完整；逐 CP 映射 D#；0 个 <code>[open]</code>。</td><td>全部 CP 为 <code>[code-confirmed]</code>；CK-16/16 PASS；矩阵 8×10 完整；一张合并的误拦截表，每个调用方都已分类；逐 CP 映射 D#；0 个 <code>[open]</code>。</td></tr>
+<tr><td>附加产物（附录）</td><td>A–H：逐 CP D1–D8、清单、矩阵、误拦截表、D# 映射、自检、AOS 溯源账本、Token 账目。</td><td>A–G：逐 CP D1–D8、清单、矩阵、误拦截表、D# 映射、自检、Token 账目。</td></tr>
+<tr><td>结构质量</td><td>强；篇幅大但可导航；AOS 溯源可机器校验。</td><td>强；简洁；网关 watch-item 表述良好；缺少一条调用方路径（收款表批量）。</td></tr>
+</tbody>
+</table>
+
+<h2>4. 覆盖度对比</h2>
+<p>两份报告都覆盖 Harness S3 模板 1 的 8 章（Metadata + §1–§7）+ 修订日志；无缺章。</p>
+<table>
+<thead><tr><th>章节</th><th>A 组</th><th>B 组</th></tr></thead>
+<tbody>
+<tr><td>Metadata</td><td>完整（2 个快照、提交、方法）</td><td>完整（模式声明、提交、精度限制）</td></tr>
+<tr><td>§1 功能影响</td><td>9 个 CP，含锚点 + AOS 溯源</td><td>10 个 CP，含锚点（网关拆为 CP-09/CP-10）</td></tr>
+<tr><td>§2 数据线</td><td>表、FK、无迁移、过期 AOS 披露</td><td>表、FK、无迁移、投影需求</td></tr>
+<tr><td>§3 接口</td><td>端点表，含网关契约修复</td><td>端点表，含网关契约缺陷 + 批量</td></tr>
+<tr><td>§4 调用链</td><td>上游/下游，含 AOS 原始计数</td><td>上游/下游，含 FQN 锚点</td></tr>
+<tr><td>§5 变更文件清单</td><td>16 个文件（Group A 契约，NEW/MOD）</td><td>17 行，含测试；独立清单</td></tr>
+<tr><td>§6 开放项</td><td>5 条 S4 约束</td><td>6 条 watch-item O1–O6</td></tr>
+<tr><td>§7 验证</td><td>16 个验证点 → AC/D#</td><td>15 个验证点 V1–V15</td></tr>
+<tr><td>修订日志</td><td>有</td><td>有</td></tr>
+</tbody>
+</table>
+<p>两者在不同章节更深：A 在 §4/§5（AOS 支撑的反向枚举、权威变更文件契约）及附录溯源；B 在 §3/§6（网关契约缺陷框架 + FD 顺序 watch-item）。</p>
+
+<h2>5. 纯 AI 与 AOS 辅助的本质差异</h2>
+<table>
+<thead><tr><th>维度</th><th>B 组（纯 AI，use-aos=off）</th><th>A 组（AI + AOS，use-aos=on）</th></tr></thead>
+<tbody>
+<tr><td>信息获取</td><td><code>rg</code>/<code>grep</code> + 定向源码读取；召回调用方集合完全依赖模型</td><td>本体 <code>link calledBy</code>/<code>calls</code>/模块/端点查询 + 定位 <code>file:line</code> 的源码读取</td></tr>
+<tr><td>上下文效率</td><td>输入 Token 更低（143.8k），只摄取 grep 命中区域，但无完整性保证</td><td>输入 Token 更高（192.2k），因结构化关系载荷 + 溯源账本进入上下文</td></tr>
+<tr><td>前置构建依赖</td><td>无（裸检出即可工作）</td><td>需要有效完整的 AOS 快照（S2）；快照缺失即阻塞</td></tr>
+<tr><td>动态调用 / 反射盲区</td><td>真实风险：反射、AOP、命令总线派发对文本检索不可见（B 已披露）</td><td>反向依赖召回更好；命令总线派发仍需 <code>rg</code>（处理器 <code>calledBy</code> = 0）</td></tr>
+<tr><td>成本特征</td><td>总 Token 更便宜、墙钟更短，但有误拦截/漏掉绕过风险</td><td>输入 Token 多约 33%、墙钟长约 40%；为可审计的完整性付费</td></tr>
+<tr><td>适用场景</td><td>快速合理性基线、小影响面、无本体可用时</td><td>需要完整性/可审计性且不容误拦截的 Showstopper 影响分析</td></tr>
+</tbody>
+</table>
+
+<h2>6. 结论与建议</h2>
+<h3>6.1 结论</h3>
+<ol>
+<li><strong>超集门禁通过（PASSES）</strong>：A 覆盖 B 的每个关键变更点（B CP-06↔A CP-07、B CP-07↔A CP-06、B CP-09 与 B CP-10 都在 A CP-09 内，其余 1:1）。A 中不缺任何 B 独有的关键变更点。A 甚至补上了 B 遗漏的收款表批量还款绕过。</li>
+<li><strong>两份报告在每个抽查锚点上事实准确</strong>（按 §2 表，两分支合计 ≥14 个锚点验证；0 错误）。</li>
+<li><strong>一处分类分歧已裁定</strong>：GLIM 批量还款<em>到达</em>贷款还款守卫（<code>makeGLIMLoanRepayment:975 → makeLoanRepayment:982 → makeLoanRepaymentWithChargeRefundChargeType:1121</code>），而收款表批量还款<em>不</em>到达（<code>makeLoanBulkRepayment:1171 → loanAccountDomainService.makeRepayment:1217</code>）。A 的处置（GLIM = 经 D3/D6 载体豁免；收款表 = 不到达）决策一致；B 的“GLIM blocked”是误拦截风险，其遗漏收款表路径是信息性缺口。</li>
+<li><strong>两份报告中没有任何变更点与已冻结的 <code>D#</code>（D1–D18）矛盾</strong>；两者都把每个 CP 映射到其实现决策。</li>
+<li><strong>无清单、矩阵或误拦截表缺陷</strong>：两者均有 16/16 CK 行（全 PASS，无空白）、完整的 D1–D8 矩阵（A 8×9，B 8×10，无空白单元），以及对每个已枚举调用方都分类的调用方表。</li>
+<li>Token 行已填入更正后的实测数字；先前的 <code>NO_USAGE_RECORD</code> 返回是日志 glob 假阴性，已被取代。</li>
+</ol>
+<h3>6.2 建议</h3>
+<ul>
+<li><strong>推进至 S4</strong>，以 A 的变更文件清单（<code>S3-impact-A.md</code> 的 §5）作为权威影响契约；将 A 的开放项 1–5 作为 S4 设计约束携带，具体为（i）在取款/强制/转账中把 <code>assembleFrom</code> 上提到 <code>createAndPersistPaymentDetail</code> 之前；（ii）在 GLIM 处理器处设置 D6 来源载体，使 GLIM 还款保持豁免（<strong>不要</strong>采用 B 的“blocked”处置）。</li>
+<li>让 S4 明确将 <code>makeLoanBulkRepayment</code>（<code>:1171→:1217</code>）枚举为结构性绕过，以免被误加守卫；这更正了 B 的遗漏并锁定 A 的发现。</li>
+<li>采纳 B 的 FD 激活补偿顺序 watch-item（CP-10 D2）作为 S4 设计注记；这是 A 未提及的真有价值的补充。</li>
+<li>保留 A 的 403 + 顶层 <code>error.msg.client.credential.expired</code> 契约；确保网关同时修复 <code>TransferService</code>（4xx→400）和 <code>SavingsController</code>/<code>CustomerChannelAdvice</code>（403→502），使 AC-08.1“绝不 5xx”端到端成立。</li>
+<li>按 A §7 / B §7 补齐缺失的凭证到期测试用例（求值器边界矩阵、403+零写入集成、功能关闭零查询、导入/批量豁免、网关透传）。</li>
+</ul>
+
+<h2>7. Showstopper（阻断性阶段门）判定（Harness S3 门禁要求）</h2>
+<p><strong>判定：</strong> <span class="pass">PASS</span></p>
+<p>依据（全部硬门禁检查）：</p>
+<ul>
+<li>A 是否缺少 B 独有的关键影响点？<strong>否</strong>——A 是超集（B CP-09 和 CP-10 均被 A CP-09 覆盖；其余 CP 为 1:1 或重排）。</li>
+<li>A 的 <code>[open]</code> 项是否未解决？<strong>否</strong>——A 未声明阻断性开放项；全部 5 项都是冻结 <code>D#</code> 下的 S4 约束；未使用 <code>[open]</code> 证据级别。</li>
+<li>A 的清单是否不完整？<strong>否</strong>——CK-01…CK-16 全 PASS，0 个 N/A，0 个空白。</li>
+<li>A 的横切矩阵是否不完整？<strong>否</strong>——8 维 × 9 CP，无空白单元，每个 N/A 都有理由。</li>
+<li>A 的误拦截表是否不完整？<strong>否</strong>——每个受保护方法（deposit、withdrawal、force-withdrawal、loan repayment、transfer-create）以及未受保护的 <code>transferFunds</code> 都有表，每个调用方都被分类为 blocked/exempt。</li>
+<li>是否有变更点与约束性 <code>D#</code> 矛盾？<strong>否</strong>——D1–D18 一致；GLIM 已裁定为 A 的决策一致 EXEMPT 处置。</li>
+<li>Token 行是否已填入？<strong>是</strong>——实测 A/B 值逐字复制；聚合器用量不计入比值。</li>
+</ul>
+<table>
+<thead><tr><th>判定</th><th>判定负责人</th><th>时间</th></tr></thead>
+<tbody>
+<tr><td><span class="pass">PASS</span></td><td>S3 聚合器（<code>worker_de_ids.s3_aggregator</code>，自动对比）——人工评审签署由 PM/开发者负责，<strong>不</strong>在此处书写</td><td>2026-12-16T12:33:02Z</td></tr>
+</tbody>
+</table>
+<p><strong>判定历史</strong>：无——这是本任务的首次判定；不存在需保留的更早 FAIL 行。</p>
+
+<h2>修订日志</h2>
+<table>
+<thead><tr><th>日期</th><th>评审者</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>2026-12-16T12:33:02Z</td><td>S3 聚合器（<code>worker_de_ids.s3_aggregator</code>）</td><td>初始 A/B 对比与 showstopper 判定。锚点已对照 <code>fineract@7b896ad631</code> 和 <code>abnk-system@ad5f828</code> 抽查验证；超集性、D# 对齐、清单/矩阵/误拦截完整性以及实测 Token 行均已核对。人工签署有意未书写。</td></tr>
+</tbody>
+</table>
+
+<hr>
+<p class="footer">本对比报告基于实测运行记录（A 为 <code>0e5259cf-…</code>，B 为 <code>e268b800-…</code>）以及对所述提交处源码的逐行验证。聚合器用量为事后 PM 脚注，不计入 A/B 比值。</p>
+
+</div>
+</body>
+</html>

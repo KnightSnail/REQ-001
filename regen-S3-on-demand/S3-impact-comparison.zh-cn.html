@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S3 Impact Analysis — A/B Comparison Report</title>
+<style>
+:root{--fg:#1f2328;--muted:#59636e;--bg:#ffffff;--line:#d0d7de;--head:#f6f8fa;--accent:#0969da;--ok:#1a7f37;--warn:#9a6700;}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f4f7;color:var(--fg);font-family:'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','Hiragino Sans GB','Source Han Sans',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.6;}
+.wrap{max-width:1080px;margin:24px auto;background:var(--bg);padding:40px 48px;border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+h1{font-size:1.7em;border-bottom:2px solid var(--line);padding-bottom:.3em;margin-top:0}
+h2{font-size:1.35em;border-bottom:1px solid var(--line);padding-bottom:.25em;margin-top:2em;color:#0b2e59}
+h3{font-size:1.12em;margin-top:1.6em;color:#24476b}
+p{margin:.6em 0}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--head);font-weight:600;white-space:nowrap}
+tbody tr:nth-child(even){background:#fbfcfd}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:#eff1f3;padding:.12em .35em;border-radius:4px;color:#0a3069;word-break:break-word}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid var(--accent);background:#f6f8fa;color:var(--muted)}
+blockquote strong{color:var(--fg)}
+ul,ol{margin:.5em 0;padding-left:1.6em}
+li{margin:.25em 0}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+.verdict-pass{display:inline-block;background:#dafbe1;color:var(--ok);border:1px solid #4ac26b;border-radius:6px;padding:.15em .6em;font-weight:700}
+.badge{display:inline-block;background:var(--head);border:1px solid var(--line);border-radius:20px;padding:2px 12px;font-size:.8em;color:var(--muted);margin-bottom:12px}
+@media print{body{background:#fff}.wrap{box-shadow:none;border:0;margin:0;padding:0}}
+@media(max-width:720px){.wrap{padding:20px;margin:0;border-radius:0}}
+</style></head>
+<body><div class="wrap"><div class="badge">REQ-001 · S3 A/B Comparison · 中文版 (Chinese)</div>
+<h1>Fineract / ABNK — 影响分析报告质量对比（A：AI + AOS vs B：纯 AI）</h1>
+<blockquote>对比对象：<br>
+<code>…/REQ-001/regen-S3-on-demand/S3-impact-A.md</code>（<code>use-aos=on</code>，按需式 AOS 辅助，快照 <code>2586b612</code>）vs<br>
+<code>…/REQ-001/regen-S3-alink/S3-impact-B.md</code>（<code>use-aos=off</code>，纯大模型静态分析）。<br>
+同一需求（<code>REQ-001</code> — 客户凭证过期拦截）、同一项目（<code>/tmp/fineract-clean</code> + <code>/tmp/abnk-clean</code>）、同一模型、同一工具；唯一变量是分析模式。<br>
+代码版本：fineract <code>7b896ad631c1b6d11530cf145b2cbcaa2d709dc0</code>；abnk-system <code>ad5f828f14b65f0c578b833c116355899df7efda</code>（干净工作树）。聚合时间：<code>2026-12-16 14:38 UTC</code>。聚合 Worker 任务：S3 AGGREGATOR（REQ-001 重跑，on-demand-A 运行）。<br>
+<br><br>
+<strong>重跑背景（重要）：</strong> <em>上一版</em> Worker-A 运行 <strong>未通过</strong> S3 超集门禁，因为它漏掉了位于 <code>*CommandHandler.processCommand</code> 之上的批量导入 / 命令总线处理器。<strong>本版按需式 A 现已将其全部枚举</strong>（<code>SavingsTransactionImportHandler</code>、<code>LoanRepaymentImportHandler</code>、<code>LoanImportHandler</code>、三个 <code>/batch</code> 策略以及 interop），方式是对 <code>bulkimport/importhandler/**</code>、<code>batch/command/internal/**</code>、<code>job/**</code>、<code>collectionsheet/**</code>、<code>interoperation/**</code> 执行定向 <code>rg</code> 交叉核对（A §4 注记、附录 D）。本报告即为该修复的核验。</blockquote>
+<h2>0. 摘要</h2>
+<table><thead><tr>
+<th>结论维度</th>
+<th>A 组（AI + AOS，use-aos=on）</th>
+<th>B 组（纯 AI，use-aos=off）</th>
+</tr></thead><tbody>
+<tr><td>内容准确性</td><td>所有核验锚点均落在精确 <code>file:line</code>；顶层错误码精确引用（<code>ApiGlobalErrorResponse.java:139</code>）；网关 400/502 落点精确</td><td>所有实质事实正确；少数行号为区间或偏移 2–3 行（<code>saveAndFlush</code> <code>:151</code> 实际为 <code>:153</code>；顶层错误码引为区间 <code>:134-140</code>）</td></tr>
+<tr><td>严谨度 / 完备度</td><td>超集：10 个 CP（CP-01…CP-10）、完整的命令总线/导入/批处理/interop 调用方清单、16/16 CK 通过、64/64 矩阵单元、D# 映射、token/预算附录</td><td>扎实基线但受 grep 边界限制：漏掉 <code>LoanImportHandler.importLoanRepayment</code>、三个 <code>/batch</code> 策略、interop；渠道现实的洞见正确；CK-09/CK-14 为 PARTIAL</td></tr>
+<tr><td>耗时</td><td>不适用 — 所提供的 token 记录不含该项；由 PM 运行后记录</td><td>不适用 — 同上</td></tr>
+<tr><td>Token 消耗</td><td>总计 199,728（输入 199,286 / 输出 442）</td><td>总计 147,153（输入 146,686 / 输出 467）</td></tr>
+<tr><td>单位成本</td><td>≈1.357× B 总 token（输入为主）</td><td>1.0× 基线</td></tr>
+<tr><td>总体</td><td>更完备、为超集；token 成本更高</td><td>更便宜；调用方覆盖更窄</td></tr>
+</tbody></table>
+<p><strong>一句话结论</strong>：按需式 AOS 辅助分析是更完备、更可审计的报告——本次重跑后，它在每一个关键影响点上都是纯 AI 基线的<strong>超集</strong>（包括上一版 A 漏掉的批量导入/命令总线调用方）——代价约为（终轮下界）token 成本的 1.36×。</p>
+<h2>1. 定量对比（实测）</h2>
+<h3>1.1 Token 与耗时</h3>
+<p>数据来源：<code>scripts/token_usage.sh</code> 逐任务的 prompt-result 记录——<br>
+A 任务 <code>18db7a1b-ba14-4ae5-992c-6b2132b4727e</code>，B 任务 <code>4eeff481-e2ff-4958-8497-956a58bc97e1</code>（日志日期 2026-12-16）。</p>
+<table><thead><tr>
+<th>指标</th>
+<th>A 组（AI + AOS）</th>
+<th>B 组（纯 AI）</th>
+<th>比值（较大/较小）</th>
+</tr></thead><tbody>
+<tr><td>总 token</td><td>199,728</td><td>147,153</td><td><strong>1.357</strong>（A 更大）</td></tr>
+<tr><td>输入 token</td><td>199,286</td><td>146,686</td><td>1.359（A 更大）</td></tr>
+<tr><td>输出 token</td><td>442</td><td>467</td><td>1.057（B 更大）</td></tr>
+<tr><td>思维 token</td><td>—（无记录）</td><td>—（无记录）</td><td>不适用 — 两个任务的计数器均报告 <code>thought=-</code></td></tr>
+<tr><td>墙钟耗时</td><td>不适用 — token 记录未采集；由 PM 运行后测量</td><td>不适用 — 同上</td><td>不适用 — 原因：仅提供了 token 计数器；所提供的用量中没有 <code>startedAt</code>/<code>completedAt</code></td></tr>
+<tr><td>助手轮次</td><td>不适用 — 未插桩；由 PM 运行后测量</td><td>不适用 — 同上</td><td>不适用</td></tr>
+<tr><td>工具调用总数</td><td>不适用 — token 记录未插桩；由 PM 运行后测量</td><td>不适用 — 同上</td><td>不适用</td></tr>
+<tr><td><strong>聚合任务 <code>4cfbe368-be4d-4bcb-9043-8a8d7f9431cb</code> — 不计入 A/B 比值</strong></td><td>总计 83,358（输入 83,076 / 输出 282）</td><td>—</td><td>已排除</td></tr>
+</tbody></table>
+<blockquote><strong>度量说明（终轮下界）：</strong> 每个任务仅有一条 prompt-result 记录，代表终末模型轮次；不存在逐轮序列，因此上表的输入/输出/总计数器是<strong>终轮下界</strong>，而非整会话求和。对已读取的记录而言总量是精确的，但不代表全生命周期。比值仅基于这些已记录的总量计算。聚合器自身行被有意排除在 A/B 比值之外。<br>
+<strong>输出 token 方向：</strong> B 的输出 token 略*多*（467 vs 442），而 A 承载了多得多的输入——这与 A 把结构化的 AOS 查询结果（20 次查询）折叠进上下文、而 B 依赖原始源码阅读的图景一致。</blockquote>
+<h3>1.2 工具调用构成（方法论差异）</h3>
+<table><thead><tr>
+<th>工具</th>
+<th>A 组</th>
+<th>B 组</th>
+<th>含义</th>
+</tr></thead><tbody>
+<tr><td><code>bash</code>（grep / find / cat / sed）</td><td>约 22 段定向文件区间 + 约 10 次 grep 探测（A 附录 H）[有文档记录，未逐调用插桩]</td><td>仅 grep/<code>rg</code>；计数未在报告中插桩</td><td>两者都用定向文本检索；A 的切片更精细，因为结构性调用方来自 AOS</td></tr>
+<tr><td><code>bash</code>（<code>aos</code> CLI 查询）</td><td><strong>20</strong>（<code>aos_lookup.sh</code>，附录 A）</td><td><strong>0</strong>（声明 <code>use-aos=off</code>）</td><td>A 用本体 <code>calledBy</code>/<code>query</code> 替代手工遍历调用图</td></tr>
+<tr><td><code>read_file</code>（整份/部分源码读取）</td><td>打开约 22 个文件（定向区间）</td><td>未计数；对 3 个受控实现 + 网关做完整控制流读取</td><td>B 将更多原始控制流拉入上下文</td></tr>
+<tr><td><code>edit_file</code></td><td>0</td><td>0</td><td>S3 仅做分析；两者都不改代码</td></tr>
+<tr><td><code>explore_agent</code>（子代理）</td><td>0</td><td>0</td><td>两者都未派发子代理</td></tr>
+<tr><td><code>write_file</code></td><td>1（本分支报告）</td><td>1</td><td>对称</td></tr>
+<tr><td><code>todo_write</code></td><td>不适用 — 未插桩</td><td>不适用 — 未插桩</td><td>两份报告都未记录 todo 变动</td></tr>
+</tbody></table>
+<p><strong>根因</strong>：token 差距几乎完全在<strong>输入</strong>（199,286 vs 146,686）。A 承载了 AOS 查询信封（附录 A：20 条缓存约束结果 + <code>raw_count</code>）以及更广的调用方枚举（导入/批处理/interop），而 B 的 grep 边界方法保持了更小的上下文，但遗漏了基于 <code>@CommandType</code>/<code>getBean</code> 的文本检索无法可靠触达的调用方。</p>
+<h2>2. 内容准确性对比</h2>
+<p>对 <code>/tmp/fineract-clean</code>（<code>7b896ad631</code>）与 <code>/tmp/abnk-clean</code>（<code>ad5f828</code>）逐事实验证：</p>
+<table><thead><tr>
+<th>检查点</th>
+<th>事实基准（源码）</th>
+<th>A 组结论</th>
+<th>B 组结论</th>
+<th>判定</th>
+</tr></thead><tbody>
+<tr><td><code>m_client_identifier</code> 读取字段</td><td><code>ClientIdentifier.java:53-54</code> 状态、<code>:59-60</code> 签发、<code>:62-63</code> 过期、<code>:65-66</code> 有效；仅 getter <code>documentKey()</code> <code>:149-151</code>、<code>documentTypeId()</code> <code>:153-155</code></td><td>一致；需 projection，无状态/过期 getter</td><td>一致；无状态/过期 getter → <code>@Query</code>/projection</td><td><strong>两者均正确</strong></td></tr>
+<tr><td>仓库无 finder</td><td><code>ClientIdentifierRepository.java</code> <code>// no behaviour</code>（仅 JpaRepository/JpaSpecificationExecutor）</td><td>正确（<code>:23</code>）</td><td>正确（<code>:24-26</code>）</td><td><strong>两者均正确</strong>（A 行号精确，B 区间精确）</td></tr>
+<tr><td>储蓄锚点</td><td>存入 <code>:281</code>、支取 <code>:354</code>、强制 <code>:419</code>；pd <code>:307/:368/:433</code>；写入 <code>:310/:388/:454</code></td><td>281 / 354 / 419；首写 307/368/433</td><td>相同</td><td><strong>两者均正确</strong></td></tr>
+<tr><td>贷款锚点</td><td><code>makeLoanRepayment</code> <code>:982</code> → <code>makeLoanRepaymentWithChargeRefundChargeType</code> <code>:1121</code>；pd <code>:1146</code>；<code>makeRepayment</code> <code>:1151</code>；collection sheet <code>:1171→:1217</code></td><td>982/1121/1146/1151；1171→1217</td><td>相同</td><td><strong>两者均正确</strong></td></tr>
+<tr><td>转账锚点</td><td><code>create</code> <code>:102</code>；<code>transferFunds</code> <code>:285</code>；<code>refundByTransfer</code> <code>:575</code>；分支 <code>:137/:143/:164/:198</code></td><td>create:102，transferFunds:285</td><td>create:102，transferFunds:285，refundByTransfer :574-575</td><td><strong>两者均正确</strong></td></tr>
+<tr><td><code>saveAndFlush</code> 行（转账）</td><td>实际 <code>:153, :182, :203</code></td><td>引用 <code>:152/:177/:195</code>（邻近，可达性论证）</td><td>引用 <code>:151,173,201</code>（偏移 2–3）</td><td><strong>A 略更精确</strong></td></tr>
+<tr><td>顶层错误码</td><td><code>ApiGlobalErrorResponse.java:139</code> 硬编码 <code>validation.msg.domain.rule.violation</code>；<code>create(...)</code> <code>:74-84</code></td><td>精确 <code>:139</code></td><td>区间 <code>:134-140</code>（包含该行）</td><td><strong>A 更精确；两者均正确</strong></td></tr>
+<tr><td>通用映射器</td><td><code>PlatformDomainRuleExceptionMapper</code> <code>domainRuleViolation</code>（403）</td><td><code>:36-47</code></td><td><code>:47-53</code></td><td>均指向正确方法；<strong>A 在行号精度上胜出</strong></td></tr>
+<tr><td>批量导入触达</td><td><code>SavingsTransactionImportHandler</code> wd <code>:138</code>、dep <code>:144</code>、log <code>:148</code>；<code>LoanRepaymentImportHandler</code> <code>:129-132</code>；<code>LoanImportHandler.importLoanRepayment</code> <code>:460-474</code>，log <code>:474</code></td><td>枚举<strong>全部三个</strong>处理器（<code>:137-148</code>、<code>:128-132</code>、<code>:464-474</code>）</td><td>仅枚举 <code>SavingsTransactionImportHandler</code> + <code>LoanRepaymentImportHandler</code> — <strong>遗漏 <code>LoanImportHandler</code></strong></td><td><strong>A 胜（B 漏掉一个处理器类）</strong></td></tr>
+<tr><td><code>/batch</code> 策略</td><td><code>SavingsAccountTransactionCommandStrategy</code> <code>:52-53</code>、<code>CreateTransactionLoanCommandStrategy</code> <code>:81</code>、<code>CreateAccountTransferCommandStrategy</code> <code>:55</code>（均存在）</td><td>全部三个均枚举</td><td>未作为独立调用方枚举</td><td><strong>A 胜</strong></td></tr>
+<tr><td>Interop 触达</td><td><code>InteropServiceImpl.loanRepayment:540-548</code> 构建 <code>loanRepaymentTransaction</code> → 命令总线</td><td>显式枚举为非影响项（D14，观察 O7）</td><td>未提及</td><td><strong>A 胜</strong></td></tr>
+<tr><td>网关转账 4xx→400</td><td><code>TransferService</code> ~<code>:144-157</code>，下游 4xx（403）时 <code>badRequest(...)</code> — 已在 <code>/tmp/abnk-clean</code> 核验</td><td>CP-09，<code>:153-154</code></td><td>O-2，<code>:148-155</code></td><td><strong>两者均正确</strong></td></tr>
+<tr><td>网关 FD 502</td><td><code>SavingsController.withdrawFromSource</code> <code>:135-147</code>，<code>:145</code> 抛 <code>IllegalStateException</code> → <code>CustomerChannelAdvice:16-21</code> 502</td><td>CP-10，<code>:135-147</code></td><td>O-2，<code>:142-146</code></td><td><strong>两者均正确</strong></td></tr>
+<tr><td>业务日期来源</td><td><code>DateUtils.getBusinessLocalDate()</code> → <code>ThreadLocalContextUtil.getBusinessDate()</code> <code>:238-240</code></td><td><code>:238-239</code></td><td><code>:238-240</code></td><td><strong>两者均正确</strong></td></tr>
+<tr><td>GSIM 存入</td><td><code>gsimDeposit</code> <code>:268</code> 对每个子项自调用 <code>deposit</code> → 客户/组发起</td><td><strong>拦截</strong>（D2）— 相比上一版已纠正</td><td><strong>豁免（开放 O-4）</strong></td><td><strong>A 胜</strong>（客户发起的存入应受拦截）</td></tr>
+<tr><td>后台渠道信号</td><td><code>/bo/api/**</code> 由 <code>BoRouteFilter:49-73</code> 管控（channel=internal token）；经静态 Basic <code>mifos:password</code>（<code>FineractClient:37</code>）转发至 Fineract — 服务层无渠道标志</td><td>将“后台运营岗过账 / collection sheet”经 collection sheet 归类为非触达（D3）；<strong>未</strong> 提出渠道歧义项</td><td>O-3：经标准端点发起的运营过账在服务层与客户不可区分（AC-06.4 风险）</td><td><strong>B 胜（揭示出 A 遗漏的残余风险）</strong></td></tr>
+<tr><td><code>document-types</code> 量词</td><td>D7 允许类型子集；D1 对*任一* ACTIVE 过期凭证拦截</td><td>列出 <code>document-types</code> 配置（CK-05），但未说明该子集是否收窄被评估的凭证集</td><td>O-6：显式标记谓词作用域歧义</td><td><strong>B 胜（信息性）</strong></td></tr>
+<tr><td><code>transferFunds</code>/<code>refundByTransfer</code> 绕过</td><td>系统路径调用 <code>transferFunds</code>/<code>refundByTransfer</code>（而非 <code>create</code>）</td><td>结构性绕过；枚举 15 个系统调用方（D.2）</td><td>结构性绕过；列出代表性调用方</td><td><strong>两者均正确；A 更详尽</strong></td></tr>
+</tbody></table>
+<h3>2.1 准确性小结</h3>
+<ul><li><strong>A</strong>：每项实质主张均成立；对受控方法、顶层错误码（<code>:139</code>）以及网关 400/502 落点，行锚点精确。A 是唯一枚举 <code>LoanImportHandler.importLoanRepayment</code>、三个 <code>/batch</code> 策略以及 interop 的分支。它还<strong>纠正</strong>了上一版的 GSIM 误分类（现为 <code>blocked</code>）。残余：无显式后台渠道信号项，也无 <code>document-types</code> 量词注释。</li><li><strong>B</strong>：其陈述无方向性/架构性错误；渠道现实洞见（网关转账 = 支取+存入，而非原生 <code>/create</code>）正确且有价值，其精度局限一节堪称范例。缺陷属于<strong>完备性</strong>而非正确性：遗漏 <code>LoanImportHandler</code>、<code>/batch</code> 策略与 interop；两个 CK 行为 <code>PARTIAL</code>（CK-09 文档、CK-14 幂等顺序）；少数行号为区间或偏移 2–3 行；把 GSIM 留作“豁免（开放）”，而正确读法为拦截。</li><li><strong>行号精度</strong>：A ≈ 精确；B ≈ 精确到数行内 / 方法区间。</li><li><strong>格式缺陷</strong>：两者均无实质问题；都保持模板-1 结构。</li></ul>
+<h3>2.2 分析质量指标（必填）</h3>
+<blockquote>关键点全集（并集事实基准，25 项）：CP-01、CP-02、CP-03（支取）、CP-03f（强制）、CP-04、CP-05、CP-06 保留、CP-07 配置/零查询、CP-08 顶层 403、CP-09 网关转账契约、CP-10 网关 FD 契约、导入 <code>SavingsTransactionImportHandler</code>、导入 <code>LoanRepaymentImportHandler</code>、导入 <code>LoanImportHandler</code>、三个 <code>/batch</code> 策略、interop、15 个系统 <code>transferFunds</code> 绕过、GSIM 拦截、<code>refundByTransfer</code> 豁免、group/GL fail-open、projection/无 getter、<code>m_payment_detail</code> 排序、幂等/审计、构建门禁、auto-config/<code>@Bean</code> 涟漪。</blockquote>
+<table><thead><tr>
+<th>质量指标</th>
+<th>定义</th>
+<th>A 组</th>
+<th>B 组</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr><td>漏报率 — 关键影响点</td><td>（本分支未覆盖的<strong>对方</strong>关键点数）÷（对方关键点总数）</td><td><strong>0 / 25 = 0%</strong></td><td><strong>3 / 25 = 12%</strong></td><td>B 漏：<code>LoanImportHandler.importLoanRepayment</code>、三个 <code>/batch</code> 策略、interop。A 未漏 B 的任何关键点。</td></tr>
+<tr><td>漏报率 — 全部影响点</td><td>（本分支未覆盖的对方影响项数）÷（对方总数），含信息性开放项</td><td><strong>2 / 34 ≈ 6%</strong></td><td><strong>4 / 34 ≈ 12%</strong></td><td>A 未把 B 的 O-3（后台渠道信号）与 O-6（<code>document-types</code> 量词）作为显式项 — 属信息性，非已确认关键影响。B 另漏上述 3 个关键调用方 + 幂等/排序深度偏弱。</td></tr>
+<tr><td>误报率</td><td>（声称但不存在/定位错的变更点数）÷（声称数）</td><td><strong>0 / 10 ≈ 0%</strong></td><td><strong>0 / 10 ≈ 0%</strong>（1 处分类缺陷）</td><td>A 的 10 个 CP 均真实/已定位。B 的 CP 真实；其唯一分类问题是将 GSIM 标为“豁免”（应为拦截）— 属拦截不足，而非误报影响点。</td></tr>
+<tr><td>精确率 / 召回判定</td><td>对真实点并集的召回；主张的精确性</td><td>召回高（25/25）；精确率高（无虚假主张）</td><td>召回 22/25；精确率高</td><td>先看关键点：A 覆盖全部 25 个关键/重要点；B 漏 3 个关键调用方。</td></tr>
+<tr><td>质量判定</td><td>单句判断</td><td><strong>对本次变更集，A 是更完备、更准确的分析</strong></td><td>B 是正确、更便宜的基线，具宝贵渠道洞见，但调用方枚举不完备</td><td>与 §7 一致</td></tr>
+</tbody></table>
+<p><strong>质量判定：</strong> 本次重跑后，<strong>A 在全部 25 个关键影响点上都是 B 的超集（关键点漏报 0%）</strong>，且未发现误报；B 仍是正确、低成本的对抗性基线，并独有地提出两个开放项（O-3 后台渠道信号、O-6 <code>document-types</code> 量词）供 A 吸收；B 自身的 3 个关键漏报（<code>LoanImportHandler</code>、<code>/batch</code> 策略、interop）正是上一版 A 失手、而本版 A 现已覆盖的那一类命令总线调用方。</p>
+<h2>3. 严谨度（完备性）对比</h2>
+<h3>3.1 证据分级与可追溯性</h3>
+<table><thead><tr>
+<th>维度</th>
+<th>A 组</th>
+<th>B 组</th>
+</tr></thead><tbody>
+<tr><td>证据等级（<code>[code-confirmed]</code> / <code>[AOS-confirmed]</code> 划分）</td><td>混合：源码事实用 <code>[code-confirmed]</code> + <code>calledBy</code> 边用 <code>[AOS-confirmed]</code>（附录 A）</td><td>仅 <code>[code-confirmed]</code> + <code>[open]</code>（无本体）</td></tr>
+<tr><td>本体对象 ID（<code>cls:</code> / <code>mtd:</code> / <code>table:</code>）</td><td>有 — <code>mtd:</code> 受控方法 id、<code>table:m_client_identifier</code>、快照 <code>2586b612</code>（fineract）+ <code>b30ea43d</code>（网关参考）</td><td>无（对 <code>use-aos=off</code> 而言正确）</td></tr>
+<tr><td>查询审计轨迹</td><td>附录 A：20 次查询，含精确查询文本、<code>raw_count</code>、<code>cache_file</code>、快照 id、查询前缓存约束</td><td>无 AOS 轨迹；列出所用 <code>rg</code> 模式</td></tr>
+<tr><td>局限披露</td><td>已陈述残余盲区（静态 <code>rg</code>/<code>calledBy</code> 无法证明不存在纯反射/AOP 派发）；AOS <code>calledBy</code> 无法跨越 <code>getBean</code> 命令总线 — 由定向 <code>rg</code> 闭合</td><td>范例级：事先给出 4 条明确精度局限（grep 边界调用方、运行时键控 <code>@CommandType</code>、配置驱动网关路由、接口派发调用）</td></tr>
+</tbody></table>
+<p>两者均可审计；<strong>A 拥有机器可校验的轨迹（20 次缓存查询 + 快照 id）</strong>，故其“找到”的边可复现。两者都诚实报告“未找到”/局限而非声称“不存在”——B 的精度局限块是更清晰的独立披露，而 A 则改为在操作层面闭合命令总线盲区，并记录残余的反射派发局限。</p>
+<h3>3.2 开放项（澄清）清单</h3>
+<table><thead><tr>
+<th>维度</th>
+<th>A 组</th>
+<th>B 组</th>
+</tr></thead><tbody>
+<tr><td>开放项数量</td><td>8（O1–O8）</td><td>7（O-1…O-7）</td></tr>
+<tr><td>架构级权衡</td><td>有 — O7 interop 跨渠道（D14）、O8 FD 先激活后支取顺序；CP-09/CP-10 契约修复</td><td>有 — O-3 后台渠道信号（AC-06.4）、O-2 网关契约形态</td></tr>
+<tr><td>渠道覆盖</td><td>CP-09 转账透传、CP-10 FD 资金、interop、D.1 中的网关行</td><td>渠道现实发现（转账 = 支取+存入，非 <code>/create</code>）；<code>BoRouteFilter</code> 分离</td></tr>
+<tr><td>状态语义</td><td>O2 幂等/重试 + D15/D20（非空键、重试时刷新键）</td><td>CK-14 PARTIAL（键检查顺序未追踪）</td></tr>
+<tr><td>缓存 / 一致性</td><td>O2 错误路径审计 + D15；O8 FD 先激活未注资补偿</td><td>O-1 payment-detail 前置守卫；无显式缓存项</td></tr>
+<tr><td>幂等 / 冲正</td><td>O2 显式（D15/D20）</td><td>CK-14 PARTIAL（未升级为开放项）</td></tr>
+</tbody></table>
+<p>A 的开放项更多，且每项都绑定到既有 <code>D#</code>（无新增加阻塞性澄清）。B 的清单很强，但留下两项 A 未提出的真实澄清：<strong>O-3</strong>（后台运营岗过账在服务层与客户不可区分）与 <strong>O-6</strong>（<code>document-types</code> 子集语义 vs D1 量词）。这两项是*唯一*实质性的 B 独有项，在此记为 A 的残余改进点。两者均无编号/排序缺陷。</p>
+<h3>3.3 结论严谨度与门禁</h3>
+<table><thead><tr>
+<th>维度</th>
+<th>A 组</th>
+<th>B 组</th>
+</tr></thead><tbody>
+<tr><td>门禁决策</td><td>自声明超集；完成 CK-01…CK-16（16/16 通过）、D1–D8 × CP 矩阵（无空格）、误阻断表、D# 映射；门禁由聚合器施加</td><td>声称无拦截不足/过度；CK 有 2 个 PARTIAL（CK-09、CK-14），未声称超集</td></tr>
+<tr><td>附加产物（附录）</td><td>A（溯源）· B（清单）· C（矩阵 + CP-09/10）· D（误阻断表）· E（D# 映射）· F（自检）· G（token 核算）· H（预算）</td><td>A（清单）· B（D1–D8 汇总）· C（误阻断表）· D（D# 映射）· E（自检）</td></tr>
+<tr><td>结构质量</td><td>很高：内容优先自检、后形式；显式红队“I 类权重不足”注记</td><td>高：整洁模板 1、诚实的 PARTIAL 行、清晰的精度局限</td></tr>
+</tbody></table>
+<h2>4. 覆盖度对比</h2>
+<p>两份报告均覆盖模板-1 的 Metadata + §1–§7 + 修订日志；无缺失章节。A 增加 8 个附录；B 增加 5 个。</p>
+<table><thead><tr>
+<th>章节</th>
+<th>A 组</th>
+<th>B 组</th>
+</tr></thead><tbody>
+<tr><td>Metadata</td><td>完整 + 快照 id、AOS 按需声明</td><td>完整 + <code>use-aos=off</code> 声明 + 精度局限</td></tr>
+<tr><td>§1 功能影响</td><td>CP-01…CP-10，模块 + 证据 + 行号</td><td>CP-01…CP-08 + 强“渠道现实”子节</td></tr>
+<tr><td>§2 数据链路</td><td>暗线、同步、迁移、<code>m_payment_detail</code> 排序</td><td>暗线（单独表）、同步、迁移、相同排序注意点</td></tr>
+<tr><td>§3 接口</td><td>8 个接口，含网关 CP-09/CP-10 契约变更标记</td><td>9 个接口，含只读身份/<code>deriveStatus</code> 预言机</td></tr>
+<tr><td>§4 调用链</td><td>单表 + 显式命令总线边界注记 + AOS <code>calledBy</code> + <code>rg</code> 交叉核对</td><td>5 张按流表；丰富但受 grep 边界限制（已声明）</td></tr>
+<tr><td>§5 变更文件清单</td><td>完整，含网关 + 批量导入监听器 + 批处理 + interop</td><td>完整，含网关 + 导入载体；缺显式批处理/interop 行</td></tr>
+<tr><td>§6 开放项</td><td>O1–O8，全部绑定 <code>D#</code></td><td>O-1…O-7，两项高价值渠道项</td></tr>
+<tr><td>§7 验证</td><td>V1–V15 映射到 CP/AC</td><td>27 点映射到 AC/D#</td></tr>
+</tbody></table>
+<p>A 在反向调用方枚举（本次重跑的目的）与 D# 映射上更深；B 在客户渠道叙事（<code>IdentityController.deriveStatus</code> 作为 AC-01 预言机）与精度局限的诚实披露上更深。</p>
+<h2>5. 纯 AI 与 AOS 辅助的本质差异</h2>
+<table><thead><tr>
+<th>维度</th>
+<th>B 组（纯 AI，use-aos=off）</th>
+<th>A 组（AI + AOS，use-aos=on，按需式）</th>
+</tr></thead><tbody>
+<tr><td>信息获取</td><td><code>rg</code>/<code>grep</code> + 源码阅读；须手工遍历调用图与 <code>@CommandType</code> 处理器</td><td>AOS <code>calledBy</code>/<code>query</code> 获取结构边 + 定向源码阅读获取本体无法建模的事实</td></tr>
+<tr><td>上下文效率</td><td>输入更小（146,686）但须拉入原始控制流</td><td>输入更大（199,286）携带 20 条缓存查询信封；更少手工遍历调用图</td></tr>
+<tr><td>前置构建依赖</td><td>无 — 任意检出均可工作</td><td>需已构建/完整快照（<code>2586b612</code>，49,695 对象 / 238,116 链接）</td></tr>
+<tr><td>动态调用 / 反射盲区</td><td>已承认：grep 看不到 <code>getBean</code>/命令总线/反射（且确实漏掉 <code>LoanImportHandler</code>、<code>/batch</code>、interop）</td><td><code>calledBy</code> 同样止于命令总线 — <strong>但本轮以定向 <code>rg</code> 扫描</strong>覆盖 bulkimport/batch/job/collectionsheet/interoperation 予以闭合；残余反射/AOP 派发仍声明</td></tr>
+<tr><td>成本特征</td><td>147,153 token（终轮下界）</td><td>199,728 token ≈1.357×（输入为主）</td></tr>
+<tr><td>适用场景</td><td>低成本基线，适合二次意见与揭示渠道/运维关切</td><td>当需要完整调用方覆盖与可审计性（S3 门禁），尤其是命令总线/导入密集的变更</td></tr>
+</tbody></table>
+<h2>6. 结论与建议</h2>
+<h3>6.1 结论</h3>
+<ol><li><strong>A 在全部关键影响点上都是 B 的超集</strong>（0/25 关键漏报），修复了上一版 A 的命令总线缺口，并补上 B 遗漏的 <code>LoanImportHandler.importLoanRepayment</code>、三个 <code>/batch</code> 策略与 interop。</li><li><strong>B 事实正确且更便宜</strong>；其渠道现实发现与两个开放项（O-3 后台渠道信号、O-6 <code>document-types</code> 量词）确有价值，且是 A 未重述的唯一实质性项。</li><li><strong>成本</strong>：A ≈1.357× B 总 token（输入主导），与将 AOS 查询信封折叠进上下文相符；输出相当（B 略高）。</li><li><strong>形式/严谨度</strong>：A 无空格矩阵单元、16/16 CK 通过、完整误阻断表、逐 CP 的 D# 映射且无矛盾；B 有两个 PARTIAL CK 行与受 grep 边界限制的调用方清单。</li></ol>
+<h3>6.2 建议</h3>
+<ul><li><strong>S4（设计）</strong> 应吸收 B 的 <strong>O-3</strong>（如何在 Fineract 服务层把后台运营岗过账与客户区分，使 AC-06.4 成立且不过度拦截）与 <strong>O-6</strong>（<code>document-types</code> 是收窄被评估凭证集，还是空即全部）到 A 的开放项中；两者均受 <code>D#</code> 约束，但值得显式决策。</li><li>保留 A 的命令总线 <code>rg</code> 扫描作为常设 S3 步骤——它正是挽回上次 FAIL 的关键。</li><li>PM 应在运行后记录墙钟耗时、助手轮次与工具调用总数（§1.1/§1.2 不在所提供的 token 记录中），并把聚合器自身的 token 成本记入被排除的脚注行。</li></ul>
+<h2>7. 阻塞性问题判定（Harness S3 门禁所需）</h2>
+<p>由聚合器执行的超集/门禁检查（模板-2 第 4 步）：</p>
+<ul><li><strong>B 独有关键影响点</strong> — 已逐一枚举 B 的每个关键点；<strong>A 全部覆盖</strong>：CP-01…CP-08（A §1/附录 C）、渠道现实（A CP-09/CP-10 + 附录 D.1 网关行）、网关 400/502（A CP-09/CP-10）、导入 <code>SavingsTransactionImportHandler</code> + <code>LoanRepaymentImportHandler</code>（A 附录 D.1）、系统 <code>transferFunds</code> 绕过（A D.2）、GSIM（A D.1，拦截）、<code>refundByTransfer</code>（A D.1）、group/GL（A CK-12）、projection/getter（A CK-02）、<code>m_payment_detail</code> 排序（A O1）、幂等/审计（A O2）、构建门禁（A CK-11）、auto-config（A CK-06）。<strong>B 独有开放项</strong> O-3/O-6 为信息性澄清，非已确认关键影响；已记入 §3.2 供 A 改进。</li><li><strong>批量导入 / 命令总线调用方：B 报告的两者现均已在 A 中出现</strong>：<code>SavingsTransactionImportHandler.java:137-148</code>、<code>LoanRepaymentImportHandler.java:128-132</code>、<strong><code>LoanImportHandler.java:464-474</code></strong>（B 漏此项）、批处理 <code>SavingsAccountTransactionCommandStrategy:52-53</code> / <code>CreateTransactionLoanCommandStrategy:81</code> / <code>CreateAccountTransferCommandStrategy:55</code>（B 漏这些）、interop <code>InteropServiceImpl.java:540-548</code>（B 漏此项）。✅ 上一版 A 的漏报已闭合。</li><li><strong>A 矩阵 D1–D8 × CP-01…CP-08</strong>：无空格单元（A 附录 C；64/64）+ CP-09/CP-10 扩展（C.1）。✅</li><li><strong>A CK-01…CK-16</strong>：16/16 <strong>通过</strong>，0 不适用，0 空格（A 附录 B）。✅</li><li><strong>A 误阻断表</strong>：对每个调用方分类，含命令总线/导入/批处理/interop/网关/collection-sheet（A 附录 D）。✅</li><li><strong>每个 CP 均标注其 D#</strong>（A 附录 E）且<strong>无 D# 矛盾</strong>（A 附录 E 陈述；所有 D# 均存在于 D1–D18）。✅</li><li><strong>A 的 <code>[open]</code> 项</strong>：无未澄清项 — 全部 8 项均为受 <code>D#</code> 约束的观察项，§1 中无 <code>[open]</code> 级项。✅</li></ul>
+<table><thead><tr>
+<th>判定</th>
+<th>判定方</th>
+<th>时间</th>
+</tr></thead><tbody>
+<tr><td><strong>PASS（通过）</strong></td><td>S3 聚合器（自动超集/门禁检查）— <em>人工签署待 PM</em></td><td>2026-12-16 14:38 UTC</td></tr>
+</tbody></table>
+<blockquote><strong>理由（一句话）：</strong> 本版按需式 A 在全部 25 个关键影响点上都是 B 的超集（0/25 关键漏报；B 为 3/25），具备完整非空的 D1–D8 × CP 矩阵、16/16 CK 通过，以及现已包含上一版 A 所漏批量导入/命令总线调用方的完整调用方表；仅有的 B 独有残余项（O-3 后台渠道信号、O-6 <code>document-types</code> 量词）为信息性澄清而非关键影响点，已结转至 S4。<br>
+依指示，这<strong>不</strong>构成人工签署，也不修改 A/B 报告或 <code>stage-gate-log.json</code>。</blockquote>
+<h2>修订日志</h2>
+<table><thead><tr>
+<th>日期</th>
+<th>审阅者</th>
+<th>内容</th>
+</tr></thead><tbody>
+<tr><td>2026-12-16</td><td>S3 聚合器（自动）</td><td>REQ-001 重跑（on-demand-A）的初始模板-2 对比。判定 PASS：A 为 B 的超集，命令总线/导入调用方齐全。人工签署待 PM。</td></tr>
+</tbody></table>
+<hr>
+<p><em>本对比报告基于实际运行数据（A 任务 <code>18db7a1b-ba14-4ae5-992c-6b2132b4727e</code> / B 任务 <code>4eeff481-e2ff-4958-8497-956a58bc97e1</code>）以及对 <code>/tmp/fineract-clean</code>（<code>7b896ad631</code>）与 <code>/tmp/abnk-clean</code>（<code>ad5f828</code>）的逐行核验。</em></p>
+</div></body></html>

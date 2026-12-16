@@ -1,0 +1,345 @@
+{
+  "project_path": "/home/user1/workspace",
+  "requirement_id": "REQ-001",
+  "requirement_dir": ".asdm/workspace/REQ-001",
+  "dev_branch": "feature-user1-REQ-001",
+  "current_stage": "closed",
+  "stages": {
+    "S1": {
+      "status": "gate_pass",
+      "entered_at": "2026-12-16T12:14:45+00:00",
+      "artifacts": [
+        {
+          "name": "Raw requirement archive",
+          "path": ".asdm/workspace/REQ-001/requirement.md",
+          "required": false
+        },
+        {
+          "name": "Requirement item list",
+          "path": ".asdm/workspace/REQ-001/S1-requirement-items.md",
+          "required": true
+        }
+      ],
+      "workers": {
+        "de": "worker_de_ids.s1_intake",
+        "last_outcome": "completed"
+      },
+      "gate": {
+        "result": "pass",
+        "checked_at": "2026-12-16T12:17:17+00:00",
+        "failed_items": [],
+        "human_confirmation": "confirmed",
+        "note": "S1 technical gate pass; user replied \"confirm S1\" on 2026-12-16. 8 requirement items, 25 ACs, explicit exclusion list.",
+        "signed_off_by": "user1",
+        "signed_off_at": "2026-12-16T12:17:17+00:00"
+      },
+      "rework_count": 0,
+      "max_rework": 3,
+      "worker_task_id": "28f7711f-46c4-4310-a228-768fb83fe91f"
+    },
+    "S2": {
+      "status": "gate_pass",
+      "entered_at": "2026-12-16T12:18:34+00:00",
+      "artifacts": [
+        {
+          "name": "Subdomain graph overview",
+          "path": ".asdm/workspace/REQ-001/S2-graph-overview.md",
+          "required": true
+        },
+        {
+          "name": "AOS snapshot (primary, fineract, reused)",
+          "path": "~/.asdm/aos/ snapshot id 2586b612-f8b5-4458-912b-48f0bfae88be (status=complete, sourceId=fineract)",
+          "required": true
+        },
+        {
+          "name": "AOS snapshot (supplementary, abnk-system gateway, reused)",
+          "path": "~/.asdm/aos/ snapshot id b30ea43d-cd7d-443a-964f-b41f896b0dec (status=complete, sourceId=abnk-system)",
+          "required": false
+        }
+      ],
+      "gate": {
+        "result": "pass",
+        "checked_at": "2026-12-16T12:20:30+00:00",
+        "failed_items": [],
+        "note": "Reused clean, coverage-adequate snapshot 2586b612 (49695 objects / 238116 links). Contamination check: ClientCredential classes/tables/packages = 0. Coverage confirmed for portfolio/client, savings, loanaccount, account, charge, configuration, and custom/abnk localization. Mapper=0 is legitimate (no MyBatis XML in repo). Open item: m_client_identifier Table.columns lacks issuance_date/expiry_date (Liquibase 0248 not reflected). PM independent check: Class name~=ClientCredential=0, ClientIdentifier=25. Awaiting user confirmation of subdomain coverage.",
+        "human_confirmation": "confirmed",
+        "signed_off_by": "user1",
+        "signed_off_at": "2026-12-16T12:21:01+00:00"
+      },
+      "rework_count": 0,
+      "max_rework": 3,
+      "worker_task_id": "6e2e83f6-0506-4a53-bca7-3a5a03224c1d"
+    },
+    "S3": {
+      "status": "gate_pass",
+      "entered_at": "2026-12-16T12:21:01+00:00",
+      "artifacts": [
+        {
+          "name": "Group A impact report (with-AOS)",
+          "path": ".asdm/workspace/REQ-001/S3-impact-A.md",
+          "required": true
+        },
+        {
+          "name": "Group B impact report (pure AI)",
+          "path": ".asdm/workspace/REQ-001/S3-impact-B.md",
+          "required": true
+        },
+        {
+          "name": "A/B comparison + verdict",
+          "path": ".asdm/workspace/REQ-001/S3-impact-comparison.md",
+          "required": true
+        }
+      ],
+      "gate": {
+        "result": "pass",
+        "checked_at": "2026-12-16T12:34:11+00:00",
+        "failed_items": [],
+        "results": "pending",
+        "human_confirmation": "confirmed",
+        "technical_verdict": "PASS",
+        "note": "Aggregator verdict PASS: superset satisfied (B CP-09/CP-10 covered by A CP-09), 14 checkpoint rows / >30 anchors independently re-verified with 0 wrong, no D# contradictions, both checklists 16/16, matrices complete. Token rows measured by PM (1.334x total). Awaiting user sign-off.",
+        "signed_off_by": "user1",
+        "signed_off_at": "2026-12-16T12:34:50+00:00"
+      },
+      "rework_count": 0,
+      "max_rework": 3,
+      "workers": {
+        "A": "0e5259cf-b4ae-473a-a520-d957fcb213fe",
+        "B": "e268b800-a649-4668-acf2-9a93ee7b296d",
+        "aggregator": "07145131-08b9-4d1c-bfd9-9a61af8b5cf6"
+      },
+      "token_usage": {
+        "A": {
+          "input": 192235,
+          "output": 357,
+          "thought": 183,
+          "total": 192775
+        },
+        "B": {
+          "input": 143759,
+          "output": 604,
+          "thought": 86,
+          "total": 144449
+        },
+        "aggregator": {
+          "input": 106123,
+          "output": 543,
+          "thought": 208,
+          "total": 106874
+        },
+        "ratio_total": 1.334,
+        "note": "single terminal-turn record per task = lower bound; aggregator excluded from ratio"
+      }
+    },
+    "S4": {
+      "status": "gate_pass",
+      "entered_at": "2026-12-16T12:34:50+00:00",
+      "artifacts": [
+        {
+          "name": "Overall design document (contract-frozen)",
+          "path": ".asdm/workspace/REQ-001/S4-design.md",
+          "required": true
+        },
+        {
+          "name": "Updated impact file list (S5 coding boundary)",
+          "path": ".asdm/workspace/REQ-001/S4-updated-impact-file-list.md",
+          "required": true
+        }
+      ],
+      "gate": {
+        "result": "pass",
+        "checked_at": "2026-12-16T13:05:00+00:00",
+        "failed_items": [],
+        "note": "Design v1.0 generated: three impact-analysis sections per requirement item, CP-01..CP-09 cross-check, contract baseline C1-C13 frozen, 31 production files + 13 test files in the S5 boundary. AI self-review passed; human review/sign-off is pending and is intentionally not written by the S4 Worker.",
+        "human_confirmation": "confirmed",
+        "signed_off_by": "user1",
+        "signed_off_at": "2026-12-16T12:41:19+00:00"
+      },
+      "rework_count": 0,
+      "max_rework": 3,
+      "workers": {
+        "de": "worker_de_ids.s4_design",
+        "task": "f823df84-b45e-4431-8811-b1563d10db9e",
+        "last_outcome": "completed"
+      }
+    },
+    "S5": {
+      "status": "gate_pass",
+      "entered_at": "2026-12-16T12:41:19+00:00",
+      "artifacts": [
+        {
+          "name": "Redline check record",
+          "path": ".asdm/workspace/REQ-001/S5-redline-check.md",
+          "required": true
+        },
+        {
+          "name": "fineract branch",
+          "path": "feature-user1-REQ-001 @ 41d8938f7b01 (43 commits; +4 S6-rework tests, +1 S7-defect fix, +1 constraint-aware test)",
+          "required": true
+        },
+        {
+          "name": "Post-S3 addendum D20 (D15 refined, no NULL key write)",
+          "path": "clarifications.md D20",
+          "required": true
+        },
+        {
+          "name": "Defect fix commit",
+          "path": "fineract b42a4e1f615f (SynchronousCommandProcessingService)",
+          "required": false
+        },
+        {
+          "name": "Constraint-aware test",
+          "path": "fineract 41d8938f7b01 (CredentialExpiryAuditKeyRetentionTest)",
+          "required": false
+        }
+      ],
+      "gate": {
+        "result": "pass",
+        "checked_at": "2026-12-16T14:01:04+00:00",
+        "failed_items": [],
+        "note": "S5 rework #2 (S7 defect): removed setIdempotencyKey(null) from persistFinalErrorResult (commit b42a4e1f615f) + constraint-aware audit-key test (41d8938f7b01). PM verified diff is 2 files (5 lines removed, 144 added test lines), in-boundary, clean worktree. D20 recorded."
+      },
+      "rework_count": 2,
+      "max_rework": 3,
+      "redline_open_issues": 0,
+      "blocked_reason": ""
+    },
+    "S6": {
+      "status": "gate_pass",
+      "entered_at": "2026-12-16T14:01:04+00:00",
+      "artifacts": [
+        {
+          "name": "S6 regression report",
+          "path": ".asdm/workspace/REQ-001/S6-regression-report.md",
+          "required": true
+        }
+      ],
+      "gate": {
+        "result": "pass",
+        "checked_at": "2026-12-16T14:05:59+00:00",
+        "failed_items": [],
+        "note": "S6 re-run #2 after S7 defect fix (rework_count=2). Delta 6ce9da727f5a..41d8938f7b01 = 2 commits / 2 files: 1 production file (SynchronousCommandProcessingService.persistFinalErrorResult, removes only the 5-line setIdempotencyKey(null) block + unused import; no schema change) + 1 new test. Verified no other production file changed. Forced re-execution (--no-build-cache + cleanTest): 109/109 tests pass, exit 0. Existing 61/61 (SyncCmdProcSvcTest 12 + Savings write 14 + Loan write 16 + savings transfer 6 + transfer validator 4 + 9 pre-existing TransferControllerTest); new REQ-001 48/48 (incl. new CredentialExpiryAuditKeyRetentionTest 2/2 driving real persistFinalErrorResult, T10 2/2). AC coverage unchanged 8 full / 17 partial / 0 none; AC-08.1 row updated to cite audit-key retention + D20 (still partial pending live DB). Defect fix unit-verified; the NOT NULL DB constraint cannot be exercised at unit level -> S7 must re-verify live with/without client Idempotency-Key. T10 CredentialExpiryIdempotencyTest remains stale (asserts old null-release inline, does not exercise production) -> flagged as test-debt for next S5 boundary, NOT modified, NOT waived. No waiver; 0 signed off. Verdict: PASS with S7 live NOT-NULL re-verification required. Final re-run #2 after S7 defect fix: PASS 109/109 (new 48, existing 61); T10 flagged stale/test-debt (asserts superseded null-release, not modified); NOT NULL constraint is DB-level, live re-verification required at S7.",
+        "human_confirmation": "not_required",
+        "waivers": []
+      },
+      "rework_count": 2,
+      "max_rework": 3
+    },
+    "S7": {
+      "status": "gate_pass",
+      "entered_at": "2026-12-16T13:31:41+00:00",
+      "artifacts": [
+        {
+          "name": "Release note",
+          "path": ".asdm/workspace/REQ-001/S7-release-note.md",
+          "required": true
+        },
+        {
+          "name": "Deploy ops record",
+          "path": ".asdm/workspace/REQ-001/S7-deploy-ops-record.md",
+          "required": true
+        }
+      ],
+      "gate": {
+        "result": "pass",
+        "checked_at": "2026-12-16T14:20:00+00:00",
+        "failed_items": [],
+        "note": "Deployed REQ-001-r8 (fineract 41d8938f7b01, gateway ac09ccee66c5), startup clean with feature enabled. PM independent verification via SSH: fineract+gateway r8 healthy, actuator 200, a live expired-customer deposit returned 403 with top-level error.msg.client.credential.expired and audit row 169 with non-null idempotency key, savings_txn unchanged 21 (row deleted after check; counts restored 114/max143). Worker smoke: 5 blocked flows x2 (with/without key) all 403, valid customer 200s, interest/charge not intercepted, toggle off->200 then on->403, gateway transfer 403 pass-through, cleanup to baseline. Not live-verified: FD-funding (no FD product), group/GL (no fixture), mweb/bo (images predate change) -> TC-13 not fully satisfied. signed_off_by recorded by PM per user confirm deploy (D21).",
+        "human_confirmation": "confirmed",
+        "signed_off_by": "user1",
+        "signed_off_at": "2026-12-16T14:20:00+00:00"
+      },
+      "rework_count": 2,
+      "max_rework": 3,
+      "iron_gate": {
+        "user_reply": "confirm deploy",
+        "confirmed_by": "user1",
+        "confirmed_at": "2026-12-16T13:32:58+00:00",
+        "method": "ssh",
+        "note": "User pre-confirmed before Phase A returned. Phase B still requires Phase A readiness to be free of blockers; if Phase A reports a blocker, no deploy occurs and the PM must return to the user.",
+        "phase_a_task": "8d041f91-fd30-4708-82cd-10b56f06d6c5",
+        "phase_b_started_at": "2026-12-16T13:36:15+00:00",
+        "r8_reuse": "PM decision D21: the user confirm-deploy (same requirement, same scope, defect-fix baseline) is reused for round r8; no new scope, no new human gate requested. Prod is healthy on r2 in the meantime."
+      },
+      "blocked_reason": null,
+      "release": {
+        "version": "REQ-001-r8",
+        "fineract_image": "abnk-fineract:REQ-001-r8",
+        "gateway_image": "abnk-gateway:REQ-001-r8",
+        "fineract_image_digest": "sha256:8c049caa5d6f73409dc8ffc3aebf6ce613179d344337f88380ba92e80331cc37",
+        "rollback_armed": "REQ-001-r2",
+        "rollback_used": false
+      }
+    },
+    "S8": {
+      "status": "gate_pass",
+      "entered_at": "2026-12-16T14:20:00+00:00",
+      "completed_at": "2026-12-16T14:41:00+00:00",
+      "artifacts": [
+        {
+          "name": "Knowledge reflow record",
+          "path": ".asdm/workspace/REQ-001/S8-knowledge-reflow.md",
+          "required": true
+        },
+        {
+          "name": "Best practices",
+          "path": ".asdm/workspace/REQ-001/S8-best-practices.md",
+          "required": true,
+          "entries": 8,
+          "status": "publish-ready"
+        },
+        {
+          "name": "fineract incremental snapshot",
+          "repo": "fineract",
+          "parent_snapshot_id": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot_id": "d23ce9b7-76c1-440c-9eac-0ce0a589f92b",
+          "job_id": "2747d6a6-78ea-48dd-94ec-714962b1efe5",
+          "object_count": 49831,
+          "link_count": 243648,
+          "status": "complete",
+          "required": true
+        },
+        {
+          "name": "abnk-system incremental snapshot",
+          "repo": "abnk-system",
+          "parent_snapshot_id": "b30ea43d-cd7d-443a-964f-b41f896b0dec",
+          "snapshot_id": "f5504451-7ec4-4e55-b2a4-aeda720b8726",
+          "job_id": "3f6b4aff-b8bc-4cf6-919c-cf8c771e601a",
+          "object_count": 336,
+          "link_count": 1245,
+          "status": "complete",
+          "required": true
+        }
+      ],
+      "gate": {
+        "result": "pass",
+        "checked_at": "2026-12-16T14:42:13+00:00",
+        "failed_items": [],
+        "note": "Incremental reflow verified by PM: fineract 2586b612 -> d23ce9b7 (49831 obj / 243648 links, complete, incremental:true); abnk-system b30ea43d -> f5504451 (336/1245, complete). Sampling 16 symbols, guard->evaluator->repository edges confirmed; Class name~=ClientCredential = 5 in the new snapshot. 8 publish-ready best practices. Publication to the resource center awaits user confirmation."
+      },
+      "rework_count": 0,
+      "max_rework": 3
+    }
+  },
+  "reflow_log": [
+    {
+      "at": "2026-12-16T13:13:17+00:00",
+      "from_stage": "S6",
+      "to_stage": "S5",
+      "reason": "Coverage gate not met: AC-06.2 and AC-06.3 have no test; AC-05.1 lacks a direct unit test; AC-01.4 lacks an explicit determinism/no-side-effect assertion. No waivers.",
+      "s6_rework_count": 1,
+      "s5_rework_count": 1
+    },
+    {
+      "at": "2026-12-16T13:49:25+00:00",
+      "from_stage": "S7",
+      "to_stage": "S5",
+      "reason": "Live smoke found product defect: persistFinalErrorResult nulls a NOT NULL idempotency_key column on the blocked path -> 500 instead of 403. Rolled back to r2; prod healthy.",
+      "s7_rework_count": 2,
+      "s5_rework_count": 2
+    }
+  ],
+  "last_updated": "2026-12-16T14:42:13+00:00",
+  "pipeline_status": "closed",
+  "closed_at": "2026-12-16T14:42:13+00:00"
+}

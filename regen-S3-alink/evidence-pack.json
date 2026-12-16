@@ -1,0 +1,3464 @@
+{
+  "schema": "s3-evidence-pack/v1",
+  "req_id": "REQ-001",
+  "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+  "source_root": "/tmp/fineract-clean",
+  "generated_at": "2026-12-16T13:35:05",
+  "change_points": [],
+  "dimensions": {
+    "d1": {
+      "jobs": [
+        {
+          "name": "d1-calledby-deposit",
+          "dim": "d1",
+          "cache_key": {
+            "dimension": "d1",
+            "query": "link calledBy --src mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.deposit(:Long:JsonCommand) --field id,name,filePath",
+            "content_hash": "79b28935a4b1c00f08f0df508e33e29a3223053ad3cd207e9e876b4bcd2c5fe7"
+          },
+          "command": "aos link calledBy --src mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.deposit(:Long:JsonCommand) --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": true,
+          "cache_file": "/tmp/aos-REQ-001-d1-79b28935a4b1.json",
+          "raw_count": 2,
+          "nodes": [
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.handler.DepositSavingsAccountCommandHandler.processCommand(:JsonCommand)",
+              "name": "processCommand",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/savings/handler/DepositSavingsAccountCommandHandler.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.gsimDeposit(:Long:JsonCommand)",
+              "name": "gsimDeposit",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/savings/service/SavingsAccountWritePlatformServiceJpaRepositoryImpl.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d1-calledby-withdrawal",
+          "dim": "d1",
+          "cache_key": {
+            "dimension": "d1",
+            "query": "link calledBy --src mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.withdrawal(:Long:JsonCommand) --field id,name,filePath",
+            "content_hash": "b0bafcd6c36b932e43d1c125955a5c970c17b537a499c012182d42b32fcf1393"
+          },
+          "command": "aos link calledBy --src mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.withdrawal(:Long:JsonCommand) --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": true,
+          "cache_file": "/tmp/aos-REQ-001-d1-b0bafcd6c36b.json",
+          "raw_count": 1,
+          "nodes": [
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.handler.WithdrawSavingsAccountCommandHandler.processCommand(:JsonCommand)",
+              "name": "processCommand",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/savings/handler/WithdrawSavingsAccountCommandHandler.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d1-calledby-forcewithdrawal",
+          "dim": "d1",
+          "cache_key": {
+            "dimension": "d1",
+            "query": "link calledBy --src mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.forceWithdrawal(:Long:JsonCommand) --field id,name,filePath",
+            "content_hash": "518af2201fa3a9f7d557d9a59e70abaecca092e80cb47b304cd3a1c53ef4762d"
+          },
+          "command": "aos link calledBy --src mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.forceWithdrawal(:Long:JsonCommand) --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": true,
+          "cache_file": "/tmp/aos-REQ-001-d1-518af2201fa3.json",
+          "raw_count": 1,
+          "nodes": [
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.handler.ForceWithdrawalSavingsAccountCommandHandler.processCommand(:JsonCommand)",
+              "name": "processCommand",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/savings/handler/ForceWithdrawalSavingsAccountCommandHandler.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d1-calledby-loanrepay-chargerefund",
+          "dim": "d1",
+          "cache_key": {
+            "dimension": "d1",
+            "query": "link calledBy --src mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.makeLoanRepaymentWithChargeRefundChargeType(:LoanTransactionType:Long:JsonCommand:boolean:String) --field id,name,filePath",
+            "content_hash": "2afc526bdc4b048baed85dde1a040626dec141d65ddac8de47e5d60f66c4a599"
+          },
+          "command": "aos link calledBy --src mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.makeLoanRepaymentWithChargeRefundChargeType(:LoanTransactionType:Long:JsonCommand:boolean:String) --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": true,
+          "cache_file": "/tmp/aos-REQ-001-d1-2afc526bdc4b.json",
+          "raw_count": 2,
+          "nodes": [
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanChargeWritePlatformServiceImpl.loanChargeRefund(:Long:JsonCommand)",
+              "name": "loanChargeRefund",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/loanaccount/service/LoanChargeWritePlatformServiceImpl.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.makeLoanRepayment(:LoanTransactionType:Long:JsonCommand:boolean)",
+              "name": "makeLoanRepayment",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/loanaccount/service/LoanWritePlatformServiceJpaRepositoryImpl.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d1-calledby-loanrepay",
+          "dim": "d1",
+          "cache_key": {
+            "dimension": "d1",
+            "query": "link calledBy --src mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.makeLoanRepayment(:LoanTransactionType:Long:JsonCommand:boolean) --field id,name,filePath",
+            "content_hash": "648bca91f7a391df0d5ebe21057e4b0d36135ab729106fccd8bfe5e7fc2656aa"
+          },
+          "command": "aos link calledBy --src mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.makeLoanRepayment(:LoanTransactionType:Long:JsonCommand:boolean) --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": true,
+          "cache_file": "/tmp/aos-REQ-001-d1-648bca91f7a3.json",
+          "raw_count": 5,
+          "nodes": [
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.handler.LoanDownPaymentCommandHandler.processCommand(:JsonCommand)",
+              "name": "processCommand",
+              "filePath": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/handler/LoanDownPaymentCommandHandler.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.handler.LoanGoodwillCreditCommandHandler.processCommand(:JsonCommand)",
+              "name": "processCommand",
+              "filePath": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/handler/LoanGoodwillCreditCommandHandler.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.handler.LoanRecoveryPaymentCommandHandler.processCommand(:JsonCommand)",
+              "name": "processCommand",
+              "filePath": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/handler/LoanRecoveryPaymentCommandHandler.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.handler.LoanRepaymentCommandHandler.processCommand(:JsonCommand)",
+              "name": "processCommand",
+              "filePath": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/handler/LoanRepaymentCommandHandler.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.makeGLIMLoanRepayment(:Long:JsonCommand)",
+              "name": "makeGLIMLoanRepayment",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/loanaccount/service/LoanWritePlatformServiceJpaRepositoryImpl.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d1-calledby-gsimdeposit",
+          "dim": "d1",
+          "cache_key": {
+            "dimension": "d1",
+            "query": "link calledBy --src mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.gsimDeposit(:Long:JsonCommand) --field id,name,filePath",
+            "content_hash": "f5ccc98899f14cd764efe585d5a0af686dfd3dc74402d6b1eabe258c2c3c377a"
+          },
+          "command": "aos link calledBy --src mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.gsimDeposit(:Long:JsonCommand) --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": false,
+          "cache_file": "/tmp/aos-REQ-001-d1-f5ccc98899f1.json",
+          "raw_count": 1,
+          "nodes": [
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.handler.GSIMDepositCommandHandler.processCommand(:JsonCommand)",
+              "name": "processCommand",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/savings/handler/GSIMDepositCommandHandler.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d1-calledby-glimrepay",
+          "dim": "d1",
+          "cache_key": {
+            "dimension": "d1",
+            "query": "link calledBy --src mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.makeGLIMLoanRepayment(:Long:JsonCommand) --field id,name,filePath",
+            "content_hash": "144c09209ff6a24d917466d0ae47aa41e6f7704ad38c3074811a00868191876a"
+          },
+          "command": "aos link calledBy --src mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.makeGLIMLoanRepayment(:Long:JsonCommand) --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": false,
+          "cache_file": "/tmp/aos-REQ-001-d1-144c09209ff6.json",
+          "raw_count": 1,
+          "nodes": [
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.handler.GLIMBulkRepaymentCommandHandler.processCommand(:JsonCommand)",
+              "name": "processCommand",
+              "filePath": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/handler/GLIMBulkRepaymentCommandHandler.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d1-calledby-loanbulkrepay",
+          "dim": "d1",
+          "cache_key": {
+            "dimension": "d1",
+            "query": "link calledBy --src mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.makeLoanBulkRepayment(:CollectionSheetBulkRepaymentCommand) --field id,name,filePath",
+            "content_hash": "32d556ea3ad36f7e960f3b17a4a8ea08632d693fbf5d1f71cc240b7976487632"
+          },
+          "command": "aos link calledBy --src mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.makeLoanBulkRepayment(:CollectionSheetBulkRepaymentCommand) --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": false,
+          "cache_file": "/tmp/aos-REQ-001-d1-32d556ea3ad3.json",
+          "raw_count": 1,
+          "nodes": [
+            {
+              "id": "mtd:org.apache.fineract.portfolio.collectionsheet.service.CollectionSheetWritePlatformServiceJpaRepositoryImpl.updateBulkRepayments(:JsonCommand:PaymentDetail)",
+              "name": "updateBulkRepayments",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/collectionsheet/service/CollectionSheetWritePlatformServiceJpaRepositoryImpl.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d1-calledby-loanchargerefund",
+          "dim": "d1",
+          "cache_key": {
+            "dimension": "d1",
+            "query": "link calledBy --src mtd:org.apache.fineract.portfolio.loanaccount.service.LoanChargeWritePlatformServiceImpl.loanChargeRefund(:Long:JsonCommand) --field id,name,filePath",
+            "content_hash": "1c9c0530d54391e2dc7da7331ed9674d72175a93121e5d573fe47f6537bb8151"
+          },
+          "command": "aos link calledBy --src mtd:org.apache.fineract.portfolio.loanaccount.service.LoanChargeWritePlatformServiceImpl.loanChargeRefund(:Long:JsonCommand) --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": false,
+          "cache_file": "/tmp/aos-REQ-001-d1-1c9c0530d543.json",
+          "raw_count": 1,
+          "nodes": [
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.handler.LoanChargeRefundCommandHandler.processCommand(:JsonCommand)",
+              "name": "processCommand",
+              "filePath": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/handler/LoanChargeRefundCommandHandler.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d1-methods-savings",
+          "dim": "d1",
+          "cache_key": {
+            "dimension": "d1",
+            "query": "query Method --where filePath~=SavingsAccountWritePlatformServiceJpaRepositoryImpl --field id,name",
+            "content_hash": "1bc506683a6b4edd546c98be0f94245eda4727c5c354360993eb54d76455949d"
+          },
+          "command": "aos query Method --where filePath~=SavingsAccountWritePlatformServiceJpaRepositoryImpl --field id,name --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": false,
+          "cache_file": "/tmp/aos-REQ-001-d1-1bc506683a6b.json",
+          "raw_count": 78,
+          "nodes": [
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImplTest.payCharge_shouldReturnTransactionIdInResult",
+              "name": "payCharge_shouldReturnTransactionIdInResult"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.initiateSavingsTransfer(:SavingsAccount:LocalDate)",
+              "name": "initiateSavingsTransfer"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.updateSavingsAccountCharge(:JsonCommand)",
+              "name": "updateSavingsAccountCharge"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.forceWithdrawal(:Long:JsonCommand)",
+              "name": "forceWithdrawal"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.addSavingsAccountCharge(:JsonCommand)",
+              "name": "addSavingsAccountCharge"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImplTest.validateTransactionsForTransfer_transactionDateEqualsTransferDate_throwsGeneralPlatformDomainRuleException",
+              "name": "validateTransactionsForTransfer_transactionDateEqualsTransferDate_throwsGeneralPlatformDomainRuleException"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.disableStandingInstructionsLinkedToClosedSavings(:SavingsAccount)",
+              "name": "disableStandingInstructionsLinkedToClosedSavings"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.undoTransaction(:Long:Long:boolean)",
+              "name": "undoTransaction"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.payCharge(:Long:Long:JsonCommand)",
+              "name": "payCharge"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.modifyWithHoldTax(:Long:JsonCommand)",
+              "name": "modifyWithHoldTax"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.activate(:Long:JsonCommand)",
+              "name": "activate"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.postJournalEntries(:SavingsAccount:Set<Long>:Set<Long>:boolean)",
+              "name": "postJournalEntries"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.throwValidationForActiveStatus(:String)",
+              "name": "throwValidationForActiveStatus"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.updateExistingTransactionsDetails(:SavingsAccountData:Set<Long>:Set<Long>)",
+              "name": "updateExistingTransactionsDetails"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.holdAmount(:Long:JsonCommand)",
+              "name": "holdAmount"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.inactivateCharge(:Long:Long)",
+              "name": "inactivateCharge"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.payCharge(:SavingsAccountCharge:LocalDate:BigDecimal:DateTimeFormatter:boolean)",
+              "name": "payCharge"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.rejectSavingsTransfer(:SavingsAccount)",
+              "name": "rejectSavingsTransfer"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.updateManualInterestPostingExternalId(:SavingsAccount:ExternalId:LocalDate:boolean)",
+              "name": "updateManualInterestPostingExternalId"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.unassignFieldOfficer(:Long:JsonCommand)",
+              "name": "unassignFieldOfficer"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.setSubStatusInactive(:Long)",
+              "name": "setSubStatusInactive"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.escheat(:Long)",
+              "name": "escheat"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.undoWithdrawalFee(:SavingsAccount:SavingsAccountTransaction)",
+              "name": "undoWithdrawalFee"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.applyAnnualFee(:Long:Long)",
+              "name": "applyAnnualFee"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.getLastChargePayment(:List<SavingsAccountTransaction>)",
+              "name": "getLastChargePayment"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.deleteSavingsAccountCharge(:Long:Long:JsonCommand)",
+              "name": "deleteSavingsAccountCharge"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImplTest.setUp",
+              "name": "setUp"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.checkClientOrGroupActive(:SavingsAccount)",
+              "name": "checkClientOrGroupActive"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.validateReasonForHold(:String)",
+              "name": "validateReasonForHold"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImplTest.releaseAmount_shouldThrowNotFoundWhenTransactionDoesNotBelongToSavingsAccount",
+              "name": "releaseAmount_shouldThrowNotFoundWhenTransactionDoesNotBelongToSavingsAccount"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.saveTransactionToGenerateTransactionId(:SavingsAccountTransaction)",
+              "name": "saveTransactionToGenerateTransactionId"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.blockCredits(:Long:JsonCommand)",
+              "name": "blockCredits"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.unblockCredits(:Long)",
+              "name": "unblockCredits"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImplTest.postInterest_shouldValidateRequestAndUpdateManualInterestPostingExternalId",
+              "name": "postInterest_shouldValidateRequestAndUpdateManualInterestPostingExternalId"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.blockAccount(:Long:JsonCommand)",
+              "name": "blockAccount"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.updateExistingTransactionsDetails(:SavingsAccount:Set<Long>:Set<Long>)",
+              "name": "updateExistingTransactionsDetails"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.assignFieldOfficer(:Long:JsonCommand)",
+              "name": "assignFieldOfficer"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.close(:Long:JsonCommand)",
+              "name": "close"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImplTest.validateTransactionsForTransfer_nullTransferDate_doesNotThrowNullPointerException",
+              "name": "validateTransactionsForTransfer_nullTransferDate_doesNotThrowNullPointerException"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImplTest.validateTransactionsForTransfer_transactionDateBeforeTransferDate_doesNotThrow",
+              "name": "validateTransactionsForTransfer_transactionDateBeforeTransferDate_doesNotThrow"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.gsimActivate(:Long:JsonCommand)",
+              "name": "gsimActivate"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.setSubStatusDormant(:Long)",
+              "name": "setSubStatusDormant"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.withdrawSavingsTransfer(:SavingsAccount:LocalDate)",
+              "name": "withdrawSavingsTransfer"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImplTest.validateTransactionsForTransfer_transactionDateAfterTransferDate_throwsGeneralPlatformDomainRuleException",
+              "name": "validateTransactionsForTransfer_transactionDateAfterTransferDate_throwsGeneralPlatformDomainRuleException"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImplTest.transaction(:Long:String:SavingsAccount:boolean)",
+              "name": "transaction"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.gsimDeposit(:Long:JsonCommand)",
+              "name": "gsimDeposit"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImplTest.holdAmount_shouldUpdateTransactionExternalId",
+              "name": "holdAmount_shouldUpdateTransactionExternalId"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.releaseAmount(:Long:Long:JsonCommand)",
+              "name": "releaseAmount"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImplTest.setupTenantContext(:LocalDate)",
+              "name": "setupTenantContext"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.blockDebits(:Long:JsonCommand)",
+              "name": "blockDebits"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.validateChargeAmountNotZero(:SavingsAccountCharge:List<ApiParameterError>)",
+              "name": "validateChargeAmountNotZero"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.reverseTransaction(:Long:Long:boolean:JsonCommand)",
+              "name": "reverseTransaction"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.acceptSavingsTransfer(:SavingsAccount:LocalDate:Office:Staff)",
+              "name": "acceptSavingsTransfer"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImplTest.tearDown",
+              "name": "tearDown"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.postInterest(:JsonCommand)",
+              "name": "postInterest"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImplTest.validateTransactionsForTransfer_transactionWithNullDate_doesNotThrow",
+              "name": "validateTransactionsForTransfer_transactionWithNullDate_doesNotThrow"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.withdrawal(:Long:JsonCommand)",
+              "name": "withdrawal"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImplTest.calculateInterest_shouldPersistBeforePostingReplacementAwareJournalEntries",
+              "name": "calculateInterest_shouldPersistBeforePostingReplacementAwareJournalEntries"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.getAppUserIfPresent",
+              "name": "getAppUserIfPresent"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.bulkGSIMClose(:Long:JsonCommand)",
+              "name": "bulkGSIMClose"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.postInterest(:SavingsAccountData:boolean:LocalDate:boolean)",
+              "name": "postInterest"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.calculateInterest(:Long)",
+              "name": "calculateInterest"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.deposit(:Long:JsonCommand)",
+              "name": "deposit"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImplTest.undoWithdrawalFee_feeSavedBeforeTheWithdrawal_isFoundByRefNo",
+              "name": "undoWithdrawalFee_feeSavedBeforeTheWithdrawal_isFoundByRefNo"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.waiveCharge(:Long:Long)",
+              "name": "waiveCharge"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.postInterest(:SavingsAccount:boolean:LocalDate:boolean)",
+              "name": "postInterest"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.selectAccountId(:SavingsAccountTransactionData:SavingsAccountData)",
+              "name": "selectAccountId"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImplTest.releaseAmount_shouldUpdateTransactionExternalId",
+              "name": "releaseAmount_shouldUpdateTransactionExternalId"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.updateSavingsTransactionsDetails(:SavingsAccount:Set<Long>:Set<Long>)",
+              "name": "updateSavingsTransactionsDetails"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.adjustSavingsTransaction(:Long:Long:JsonCommand)",
+              "name": "adjustSavingsTransaction"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.processPostActiveActions(:SavingsAccount:DateTimeFormatter:Set<Long>:Set<Long>)",
+              "name": "processPostActiveActions"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.unblockAccount(:Long)",
+              "name": "unblockAccount"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.unblockDebits(:Long)",
+              "name": "unblockDebits"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImplTest.undoWithdrawalFee_ignoresFeesOfOtherAccountsAndReversedFees",
+              "name": "undoWithdrawalFee_ignoresFeesOfOtherAccountsAndReversedFees"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImplTest.undoWithdrawalFee_withoutRefNo_usesTheNextTransaction",
+              "name": "undoWithdrawalFee_withoutRefNo_usesTheNextTransaction"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.validateTransactionsForTransfer(:SavingsAccount:LocalDate)",
+              "name": "validateTransactionsForTransfer"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.postInterest(:SavingsAccount:boolean:LocalDate:boolean:ExternalId)",
+              "name": "postInterest"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.applyChargeDue(:Long:Long)",
+              "name": "applyChargeDue"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d1-methods-loan",
+          "dim": "d1",
+          "cache_key": {
+            "dimension": "d1",
+            "query": "query Method --where filePath~=LoanWritePlatformServiceJpaRepositoryImpl --field id,name",
+            "content_hash": "7b62fc9bd37a2873e15b928aea235c2d1319b3fb4fa1ae1f96cab7f451d65ba2"
+          },
+          "command": "aos query Method --where filePath~=LoanWritePlatformServiceJpaRepositoryImpl --field id,name --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": false,
+          "cache_file": "/tmp/aos-REQ-001-d1-7b62fc9bd37a.json",
+          "raw_count": 115,
+          "nodes": [
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.updateLoanRepaymentScheduleDates(:Loan:String:boolean:List<Holiday>:WorkingDays:LocalDate:LocalDate:boolean:Integer)",
+              "name": "updateLoanRepaymentScheduleDates"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.bulkLoanDisbursal(:JsonCommand:CollectionSheetBulkDisbursalCommand:Boolean)",
+              "name": "bulkLoanDisbursal"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.recoverFromGuarantor(:Long)",
+              "name": "recoverFromGuarantor"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImplTest.disburseLoan_withAccountTransferDisbursementCharge_shouldRefreshLoanSummary",
+              "name": "disburseLoan_withAccountTransferDisbursementCharge_shouldRefreshLoanSummary"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.createAndSaveLoanScheduleArchive(:Loan:ScheduleGeneratorDTO)",
+              "name": "createAndSaveLoanScheduleArchive"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.canDisburse(:Loan)",
+              "name": "canDisburse"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.undoLastDisbursal(:ScheduleGeneratorDTO:Loan)",
+              "name": "undoLastDisbursal"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.adjustLoanTransaction(:Long:Long:JsonCommand)",
+              "name": "adjustLoanTransaction"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.syncExpectedDateWithActualDisbursementDate(:Loan:LocalDate)",
+              "name": "syncExpectedDateWithActualDisbursementDate"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.updateDisbursementDateAndAmountForTranche(:Long:Long:JsonCommand)",
+              "name": "updateDisbursementDateAndAmountForTranche"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.undoLoanDisbursal(:Long:JsonCommand)",
+              "name": "undoLoanDisbursal"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.updateLoanToPreDisbursalState(:Loan)",
+              "name": "updateLoanToPreDisbursalState"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.validateLoanTransactionAmountChargeBack(:LoanTransaction:LoanTransaction)",
+              "name": "validateLoanTransactionAmountChargeBack"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImplTest.disburseLoan_whenOriginatorProcessingThrowsNotActive_shouldPropagateException",
+              "name": "disburseLoan_whenOriginatorProcessingThrowsNotActive_shouldPropagateException"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.undoLastLoanDisbursal(:Long:JsonCommand)",
+              "name": "undoLastLoanDisbursal"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.removeLoanCycle(:Loan)",
+              "name": "removeLoanCycle"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.validateForAddAndDeleteTranche(:Loan)",
+              "name": "validateForAddAndDeleteTranche"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.retrieveRepaymentScheduleFromModel(:LoanScheduleModel)",
+              "name": "retrieveRepaymentScheduleFromModel"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.updateRecurringCalendarDatesForInterestRecalculation(:Loan)",
+              "name": "updateRecurringCalendarDatesForInterestRecalculation"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.checkIfLoanIsPaidInAdvance(:Long:BigDecimal)",
+              "name": "checkIfLoanIsPaidInAdvance"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.getMaxDateLimitForNewRepayment(:PeriodFrequencyType:Integer:LocalDate)",
+              "name": "getMaxDateLimitForNewRepayment"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.disburseLoan(:JsonCommand:boolean:PaymentDetail:Loan:AppUser:Map<String, Object>:ScheduleGeneratorDTO:boolean)",
+              "name": "disburseLoan"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.createStandingInstruction(:Loan)",
+              "name": "createStandingInstruction"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.undoGLIMLoanDisbursal(:Long:JsonCommand)",
+              "name": "undoGLIMLoanDisbursal"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.chargeOff(:JsonCommand)",
+              "name": "chargeOff"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.disburseLoan(:Long:JsonCommand:Boolean)",
+              "name": "disburseLoan"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.makeLoanRepaymentWithChargeRefundChargeType(:LoanTransactionType:Long:JsonCommand:boolean:String)",
+              "name": "makeLoanRepaymentWithChargeRefundChargeType"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.updateDisbursementDateAndAmountForTranche(:Loan:LoanDisbursementDetails:JsonCommand:Map<String, Object>:ScheduleGeneratorDTO)",
+              "name": "updateDisbursementDateAndAmountForTranche"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImplTest.disburseLoan_withEmptyOriginators_shouldProcessOriginators",
+              "name": "disburseLoan_withEmptyOriginators_shouldProcessOriginators"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.acceptLoanTransfer(:Loan:LocalDate:Office:Staff)",
+              "name": "acceptLoanTransfer"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.saveAndFlushLoanWithDataIntegrityViolationChecks(:Loan)",
+              "name": "saveAndFlushLoanWithDataIntegrityViolationChecks"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.undoDisbursal(:Loan:ScheduleGeneratorDTO)",
+              "name": "undoDisbursal"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.validateTransactionsForTransfer(:Loan:LocalDate)",
+              "name": "validateTransactionsForTransfer"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.close(:Loan:JsonCommand:Map<String, Object>:ScheduleGeneratorDTO)",
+              "name": "close"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.getNewGroupLoanProductCounter(:Loan)",
+              "name": "getNewGroupLoanProductCounter"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.makeLoanBulkRepayment(:CollectionSheetBulkRepaymentCommand)",
+              "name": "makeLoanBulkRepayment"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.getAppUserIfPresent",
+              "name": "getAppUserIfPresent"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.reverseExistingTransactionsTillLastDisbursal(:Loan:LoanTransaction)",
+              "name": "reverseExistingTransactionsTillLastDisbursal"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImplTest.stubPostOriginatorDisbursementSteps(:DisbursementFixture)",
+              "name": "stubPostOriginatorDisbursementSteps"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.removeLoanOfficer(:Long:JsonCommand)",
+              "name": "removeLoanOfficer"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.writeOff(:Long:JsonCommand)",
+              "name": "writeOff"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.undoChargeOff(:JsonCommand)",
+              "name": "undoChargeOff"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.undoWriteOff(:Long)",
+              "name": "undoWriteOff"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImplTest.disburseLoan_whenOriginatorProcessingThrowsNotFound_shouldPropagateException",
+              "name": "disburseLoan_whenOriginatorProcessingThrowsNotFound_shouldPropagateException"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImplTest.chargeOff_cannotBeInFuture_expectException",
+              "name": "chargeOff_cannotBeInFuture_expectException"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImplTest.disburseLoan_withOmittedOriginators_shouldNotProcessOriginators",
+              "name": "disburseLoan_withOmittedOriginators_shouldNotProcessOriginators"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.makeRefund(:Long:LoanTransactionType:JsonCommand)",
+              "name": "makeRefund"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.getNewClientOrJLGLoanProductCounter(:Loan)",
+              "name": "getNewClientOrJLGLoanProductCounter"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImplTest.setupMoneyHelper",
+              "name": "setupMoneyHelper"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.fallbackRecalculateInterest(:Throwable)",
+              "name": "fallbackRecalculateInterest"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImplTest.setupDisbursementThroughOriginatorProcessing(:JsonElement:JsonArray)",
+              "name": "setupDisbursementThroughOriginatorProcessing"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.forecloseLoan(:Long:JsonCommand)",
+              "name": "forecloseLoan"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.undoWrittenOff(:Loan)",
+              "name": "undoWrittenOff"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImplTest.setUp",
+              "name": "setUp"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.recalculateLoanWithInterestPaymentWaiverTxn(:Loan:LoanTransaction)",
+              "name": "recalculateLoanWithInterestPaymentWaiverTxn"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.updatePostDatedChecks(:Set<PostDatedChecks>)",
+              "name": "updatePostDatedChecks"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.reprocessChangedLoanTransactions(:Loan:LoanTransaction:ScheduleGeneratorDTO)",
+              "name": "reprocessChangedLoanTransactions"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImplTest.disburseLoan_withNullOriginators_shouldNotProcessOriginators",
+              "name": "disburseLoan_withNullOriginators_shouldNotProcessOriginators"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.waiveInterest(:Loan:LoanTransaction:ScheduleGeneratorDTO)",
+              "name": "waiveInterest"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImplTest.disburseLoan_withAccountTransferDisbursementChargeButNoLinkedAccount_shouldThrowLinkedAccountRequired",
+              "name": "disburseLoan_withAccountTransferDisbursementChargeButNoLinkedAccount_shouldThrowLinkedAccountRequired"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.createNote(:Loan:JsonCommand:Map<String, Object>)",
+              "name": "createNote"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.validateIsMultiDisbursalLoanAndDisbursedMoreThanOneTranche(:Loan)",
+              "name": "validateIsMultiDisbursalLoanAndDisbursedMoreThanOneTranche"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.waiveInterestOnLoan(:Long:JsonCommand)",
+              "name": "waiveInterestOnLoan"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.recalculateInterest(:long)",
+              "name": "recalculateInterest"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.updateLoanRepaymentScheduleDates(:Loan:LocalDate:String:boolean:List<Holiday>:WorkingDays:boolean:Integer)",
+              "name": "updateLoanRepaymentScheduleDates"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.closeAsMarkedForReschedule(:Loan:JsonCommand:Map<String, Object>)",
+              "name": "closeAsMarkedForReschedule"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.markLoanAsFraud(:Long:JsonCommand)",
+              "name": "markLoanAsFraud"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImplTest.disburseLoan_withOriginatorsOnHappyPath_shouldReturnResultAndProcessOriginators",
+              "name": "disburseLoan_withOriginatorsOnHappyPath_shouldReturnResultAndProcessOriginators"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.closeAsWrittenOff(:Loan:JsonCommand:Map<String, Object>:AppUser:ScheduleGeneratorDTO)",
+              "name": "closeAsWrittenOff"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.regenerateScheduleOnDisbursement(:JsonCommand:Loan:boolean:ScheduleGeneratorDTO:LocalDate:LocalDate)",
+              "name": "regenerateScheduleOnDisbursement"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.validateMultiDisbursementData(:JsonCommand:LocalDate:boolean:Loan)",
+              "name": "validateMultiDisbursementData"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.updateLoanCounter(:Loan:List<Loan>:Integer:Integer)",
+              "name": "updateLoanCounter"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.disburseLoanToLoan(:Loan:JsonCommand:BigDecimal)",
+              "name": "disburseLoanToLoan"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.makeLoanRepayment(:LoanTransactionType:Long:JsonCommand:boolean)",
+              "name": "makeLoanRepayment"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImplTest.chargeOff_forReversedTransaction_shouldRun",
+              "name": "chargeOff_forReversedTransaction_shouldRun"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.loanReassignment(:Long:JsonCommand)",
+              "name": "loanReassignment"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImplTest.chargeOff_withChargedOffLoan_expectException",
+              "name": "chargeOff_withChargedOffLoan_expectException"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImplTest.chargeOff_transactionBeforeLast_expectException",
+              "name": "chargeOff_transactionBeforeLast_expectException"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.handleChargebackTransaction(:Loan:LoanTransaction)",
+              "name": "handleChargebackTransaction"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.updateOriginalSchedule(:Loan)",
+              "name": "updateOriginalSchedule"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.applyMeetingDateChanges(:Calendar:Collection<CalendarInstance>)",
+              "name": "applyMeetingDateChanges"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImplTest.disburseLoan_withOriginators_shouldLinkOriginatorsBeforeAnyLoanTransactionIsCreated",
+              "name": "disburseLoan_withOriginators_shouldLinkOriginatorsBeforeAnyLoanTransactionIsCreated"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.disburseLoanToSavings(:Loan:JsonCommand:Money:PaymentDetail)",
+              "name": "disburseLoanToSavings"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.closeDisbursements(:Loan:ScheduleGeneratorDTO)",
+              "name": "closeDisbursements"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.updateLoanCycleCounter(:List<Loan>:Loan)",
+              "name": "updateLoanCycleCounter"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.makeManualInterestRefund(:Long:Long:JsonCommand)",
+              "name": "makeManualInterestRefund"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.reverseExistingTransactions(:Loan)",
+              "name": "reverseExistingTransactions"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.chargebackLoanTransaction(:Long:Long:JsonCommand)",
+              "name": "chargebackLoanTransaction"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.withdrawLoanTransfer(:Loan:LocalDate)",
+              "name": "withdrawLoanTransfer"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.closeAsRescheduled(:Long:JsonCommand)",
+              "name": "closeAsRescheduled"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.closeLoan(:Long:JsonCommand)",
+              "name": "closeLoan"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.recalculateInterest(:Loan)",
+              "name": "recalculateInterest"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.makeInterestPaymentWaiver(:JsonCommand)",
+              "name": "makeInterestPaymentWaiver"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImplTest.disburseLoan_whenOriginatorProcessingFails_shouldNotCreateAnyLoanTransaction",
+              "name": "disburseLoan_whenOriginatorProcessingFails_shouldNotCreateAnyLoanTransaction"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.disburseLoan(:Long:JsonCommand:Boolean:Boolean)",
+              "name": "disburseLoan"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.initiateLoanTransfer(:Loan:LocalDate)",
+              "name": "initiateLoanTransfer"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.saveLoanWithDataIntegrityViolationChecks(:Loan)",
+              "name": "saveLoanWithDataIntegrityViolationChecks"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.rejectLoanTransfer(:Loan)",
+              "name": "rejectLoanTransfer"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.processLoanDisbursementDetail(:Loan:Long:JsonCommand:LoanDisbursementDetails)",
+              "name": "processLoanDisbursementDetail"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImplTest.chargeOff_withInactiveLoan_expectException",
+              "name": "chargeOff_withInactiveLoan_expectException"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.creditBalanceRefund(:Long:JsonCommand)",
+              "name": "creditBalanceRefund"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImplTest.setupHappyPathDisbursement(:JsonElement:JsonArray)",
+              "name": "setupHappyPathDisbursement"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.createLoanScheduleArchive(:Loan:ScheduleGeneratorDTO)",
+              "name": "createLoanScheduleArchive"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.applyMeetingDateChanges(:Calendar:Collection<CalendarInstance>:Boolean:LocalDate:LocalDate)",
+              "name": "applyMeetingDateChanges"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImplTest.disburseLoan_withoutAccountTransferDisbursementCharge_shouldNotRefreshLoanSummaryExtraTime",
+              "name": "disburseLoan_withoutAccountTransferDisbursementCharge_shouldNotRefreshLoanSummaryExtraTime"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.disburseGLIMLoan(:Long:JsonCommand)",
+              "name": "disburseGLIMLoan"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.checkClientOrGroupActive(:Loan)",
+              "name": "checkClientOrGroupActive"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.getNewClientOrJLGLoanCounter(:Loan)",
+              "name": "getNewClientOrJLGLoanCounter"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.addAndDeleteLoanDisburseDetails(:Long:JsonCommand)",
+              "name": "addAndDeleteLoanDisburseDetails"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.makeGLIMLoanRepayment(:Long:JsonCommand)",
+              "name": "makeGLIMLoanRepayment"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.bulkLoanReassignment(:JsonCommand)",
+              "name": "bulkLoanReassignment"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.getNewGroupLoanCounter(:Loan)",
+              "name": "getNewGroupLoanCounter"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.makeLoanRefund(:Long:JsonCommand)",
+              "name": "makeLoanRefund"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.updateLoanCounters(:Loan:LocalDate)",
+              "name": "updateLoanCounters"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.saveNote(:String:Loan:LoanTransaction)",
+              "name": "saveNote"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d1-methods-transfer",
+          "dim": "d1",
+          "cache_key": {
+            "dimension": "d1",
+            "query": "query Method --where filePath~=AccountTransfersWritePlatformServiceImpl --field id,name",
+            "content_hash": "b98af70c9114c9407dac00c8b5849b145c553a5a91c0562030718bf62cf42b0b"
+          },
+          "command": "aos query Method --where filePath~=AccountTransfersWritePlatformServiceImpl --field id,name --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": false,
+          "cache_file": "/tmp/aos-REQ-001-d1-b98af70c9114.json",
+          "raw_count": 13,
+          "nodes": [
+            {
+              "id": "mtd:org.apache.fineract.portfolio.account.service.AccountTransfersWritePlatformServiceImpl.reverseAllTransactions(:Long:PortfolioAccountType)",
+              "name": "reverseAllTransactions"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.account.service.AccountTransfersWritePlatformServiceImpl.undoTransactions(:List<AccountTransferTransaction>)",
+              "name": "undoTransactions"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.account.service.AccountTransfersWritePlatformServiceImpl.refundByTransfer(:JsonCommand)",
+              "name": "refundByTransfer"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.account.service.AccountTransfersWritePlatformServiceImpl.isSavingsToSavingsAccountTransfer(:PortfolioAccountType:PortfolioAccountType)",
+              "name": "isSavingsToSavingsAccountTransfer"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.account.service.AccountTransfersWritePlatformServiceImpl.isLoanToSavingsAccountTransfer(:PortfolioAccountType:PortfolioAccountType)",
+              "name": "isLoanToSavingsAccountTransfer"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.account.service.AccountTransfersWritePlatformServiceImpl.transferFunds(:AccountTransferDTO)",
+              "name": "transferFunds"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.account.service.AccountTransfersWritePlatformServiceImpl.isSavingsToLoanAccountTransfer(:PortfolioAccountType:PortfolioAccountType)",
+              "name": "isSavingsToLoanAccountTransfer"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.account.service.AccountTransfersWritePlatformServiceImpl.throwUnsupported",
+              "name": "throwUnsupported"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.account.service.AccountTransfersWritePlatformServiceImpl.reverseTransfersWithFromAccountTransactions(:Collection<Long>:PortfolioAccountType)",
+              "name": "reverseTransfersWithFromAccountTransactions"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.account.service.AccountTransfersWritePlatformServiceImpl.undo(:JsonCommand)",
+              "name": "undo"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.account.service.AccountTransfersWritePlatformServiceImpl.reverseTransfersWithFromAccountType(:Long:PortfolioAccountType)",
+              "name": "reverseTransfersWithFromAccountType"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.account.service.AccountTransfersWritePlatformServiceImpl.create(:JsonCommand)",
+              "name": "create"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.account.service.AccountTransfersWritePlatformServiceImpl.repayLoanWithTopup(:AccountTransferDTO)",
+              "name": "repayLoanWithTopup"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d1-calledby-transferfunds",
+          "dim": "d1",
+          "cache_key": {
+            "dimension": "d1",
+            "query": "link calledBy --src mtd:org.apache.fineract.portfolio.account.service.AccountTransfersWritePlatformServiceImpl.transferFunds(:AccountTransferDTO) --field id,name,filePath",
+            "content_hash": "6a291fdd5f2c2192f9dfe1ead58db8640bbbf45583a41eeb83da5aa469efbb03"
+          },
+          "command": "aos link calledBy --src mtd:org.apache.fineract.portfolio.account.service.AccountTransfersWritePlatformServiceImpl.transferFunds(:AccountTransferDTO) --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": true,
+          "cache_file": "/tmp/aos-REQ-001-d1-6a291fdd5f2c.json",
+          "raw_count": 15,
+          "nodes": [
+            {
+              "id": "mtd:org.apache.fineract.portfolio.account.jobs.executestandinginstructions.ExecuteStandingInstructionsTasklet.transferAmount(:List<Throwable>:AccountTransferDTO:Long)",
+              "name": "transferAmount",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/account/jobs/executestandinginstructions/ExecuteStandingInstructionsTasklet.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.guarantor.service.GuarantorDomainServiceImpl.transferAmount(:AccountTransferDTO)",
+              "name": "transferAmount",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/loanaccount/guarantor/service/GuarantorDomainServiceImpl.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.jobs.transferfeechargeforloans.TransferFeeChargeForLoansTasklet.transferFeeCharge(:AccountTransferDTO:List<Throwable>)",
+              "name": "transferFeeCharge",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/loanaccount/jobs/transferfeechargeforloans/TransferFeeChargeForLoansTasklet.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanChargeWritePlatformServiceImpl.payLoanCharge(:Long:Long:JsonCommand:boolean)",
+              "name": "payLoanCharge",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/loanaccount/service/LoanChargeWritePlatformServiceImpl.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.bulkLoanDisbursal(:JsonCommand:CollectionSheetBulkDisbursalCommand:Boolean)",
+              "name": "bulkLoanDisbursal",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/loanaccount/service/LoanWritePlatformServiceJpaRepositoryImpl.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.disburseLoan(:Long:JsonCommand:Boolean:Boolean)",
+              "name": "disburseLoan",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/loanaccount/service/LoanWritePlatformServiceJpaRepositoryImpl.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.disburseLoanToSavings(:Loan:JsonCommand:Money:PaymentDetail)",
+              "name": "disburseLoanToSavings",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/loanaccount/service/LoanWritePlatformServiceJpaRepositoryImpl.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.domain.DepositAccountDomainServiceJpa.handleFDAccountClosure(:FixedDepositAccount:PaymentDetail:AppUser:JsonCommand:Map<String, Object>)",
+              "name": "handleFDAccountClosure",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/savings/domain/DepositAccountDomainServiceJpa.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.domain.DepositAccountDomainServiceJpa.handleFDAccountMaturityClosure(:FixedDepositAccount:PaymentDetail:AppUser:DateTimeFormatter:LocalDate:Integer:Long:String:Map<String, Object>)",
+              "name": "handleFDAccountMaturityClosure",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/savings/domain/DepositAccountDomainServiceJpa.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.domain.DepositAccountDomainServiceJpa.handleFDAccountPreMatureClosure(:FixedDepositAccount:PaymentDetail:AppUser:JsonCommand:Map<String, Object>)",
+              "name": "handleFDAccountPreMatureClosure",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/savings/domain/DepositAccountDomainServiceJpa.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.domain.DepositAccountDomainServiceJpa.handleRDAccountClosure(:RecurringDepositAccount:PaymentDetail:AppUser:JsonCommand:Map<String, Object>)",
+              "name": "handleRDAccountClosure",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/savings/domain/DepositAccountDomainServiceJpa.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.domain.DepositAccountDomainServiceJpa.handleRDAccountPreMatureClosure(:RecurringDepositAccount:PaymentDetail:AppUser:JsonCommand:Map<String, Object>)",
+              "name": "handleRDAccountPreMatureClosure",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/savings/domain/DepositAccountDomainServiceJpa.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.jobs.transferinteresttosavings.TransferInterestToSavingsTasklet.execute(:StepContribution:ChunkContext)",
+              "name": "execute",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/savings/jobs/transferinteresttosavings/TransferInterestToSavingsTasklet.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.DepositAccountWritePlatformServiceJpaRepositoryImpl.activateFDAccount(:Long:JsonCommand)",
+              "name": "activateFDAccount",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/savings/service/DepositAccountWritePlatformServiceJpaRepositoryImpl.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.DepositAccountWritePlatformServiceJpaRepositoryImpl.activateRDAccount(:Long:JsonCommand)",
+              "name": "activateRDAccount",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/savings/service/DepositAccountWritePlatformServiceJpaRepositoryImpl.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d1-calledby-transfercreate",
+          "dim": "d1",
+          "cache_key": {
+            "dimension": "d1",
+            "query": "link calledBy --src mtd:org.apache.fineract.portfolio.account.service.AccountTransfersWritePlatformServiceImpl.create(:JsonCommand) --field id,name,filePath",
+            "content_hash": "061ac11da09362f18fb1732528065cfd6d96b974df4e375c548ec81b797054b5"
+          },
+          "command": "aos link calledBy --src mtd:org.apache.fineract.portfolio.account.service.AccountTransfersWritePlatformServiceImpl.create(:JsonCommand) --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": true,
+          "cache_file": "/tmp/aos-REQ-001-d1-061ac11da093.json",
+          "raw_count": 1,
+          "nodes": [
+            {
+              "id": "mtd:org.apache.fineract.portfolio.account.handler.CreateAccountTransferCommandHandler.processCommand(:JsonCommand)",
+              "name": "processCommand",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/account/handler/CreateAccountTransferCommandHandler.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        }
+      ]
+    },
+    "d2": {
+      "jobs": [
+        {
+          "name": "d2-class-clientid",
+          "dim": "d2",
+          "cache_key": {
+            "dimension": "d2",
+            "query": "query Class --where name=ClientIdentifier --field id,name,filePath,tableName",
+            "content_hash": "ee8f9d37e3e7133d31d627a5add594d1a092614c33df65ee816a0cb620f226e0"
+          },
+          "command": "aos query Class --where name=ClientIdentifier --field id,name,filePath,tableName --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": true,
+          "cache_file": "/tmp/aos-REQ-001-d2-ee8f9d37e3e7.json",
+          "raw_count": 1,
+          "nodes": [
+            {
+              "id": "cls:org.apache.fineract.portfolio.client.domain.ClientIdentifier",
+              "name": "ClientIdentifier",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/portfolio/client/domain/ClientIdentifier.java",
+              "tableName": "m_client_identifier"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d2-table-clientid",
+          "dim": "d2",
+          "cache_key": {
+            "dimension": "d2",
+            "query": "query Table --where name~=client_identifier --field id,name",
+            "content_hash": "174b87c82b4a1e5cb44aeb34039da206fa8a0b4690afe20e0f5c9e2319980a5d"
+          },
+          "command": "aos query Table --where name~=client_identifier --field id,name --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": true,
+          "cache_file": "/tmp/aos-REQ-001-d2-174b87c82b4a.json",
+          "raw_count": 1,
+          "nodes": [
+            {
+              "id": "table:m_client_identifier",
+              "name": "m_client_identifier"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d2-repo-clientid",
+          "dim": "d2",
+          "cache_key": {
+            "dimension": "d2",
+            "query": "query Interface --where name~=ClientIdentifierRepository --field id,name,filePath",
+            "content_hash": "494abfedbaeb5cc7d8844e185a9d5fcf863fc6b896d9bc2234a636740d46d394"
+          },
+          "command": "aos query Interface --where name~=ClientIdentifierRepository --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": true,
+          "cache_file": "/tmp/aos-REQ-001-d2-494abfedbaeb.json",
+          "raw_count": 1,
+          "nodes": [
+            {
+              "id": "intf:org.apache.fineract.portfolio.client.domain.ClientIdentifierRepository",
+              "name": "ClientIdentifierRepository",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/portfolio/client/domain/ClientIdentifierRepository.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d2-entity-by-table",
+          "dim": "d2",
+          "cache_key": {
+            "dimension": "d2",
+            "query": "query Class --where tableName=m_client_identifier --field id,name,filePath",
+            "content_hash": "f8fbeaeac283005c4439b7d4490a60963c171fb9f7d55fb57720b6f49df52814"
+          },
+          "command": "aos query Class --where tableName=m_client_identifier --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": false,
+          "cache_file": "/tmp/aos-REQ-001-d2-f8fbeaeac283.json",
+          "raw_count": 1,
+          "nodes": [
+            {
+              "id": "cls:org.apache.fineract.portfolio.client.domain.ClientIdentifier",
+              "name": "ClientIdentifier",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/portfolio/client/domain/ClientIdentifier.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d2-fkref-clientid",
+          "dim": "d2",
+          "cache_key": {
+            "dimension": "d2",
+            "query": "link fkReferences --src table:m_client_identifier --field id,name",
+            "content_hash": "479c370fe729482d92a497312de0fb4aba4b89ef842f43cb9bb265c33da67607"
+          },
+          "command": "aos link fkReferences --src table:m_client_identifier --field id,name --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": false,
+          "cache_file": "/tmp/aos-REQ-001-d2-479c370fe729.json",
+          "raw_count": 2,
+          "nodes": [
+            {
+              "id": "table:m_client",
+              "name": "m_client"
+            },
+            {
+              "id": "table:m_code_value",
+              "name": "m_code_value"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        }
+      ]
+    },
+    "d3": {
+      "jobs": [
+        {
+          "name": "d3-mappers",
+          "dim": "d3",
+          "cache_key": {
+            "dimension": "d3",
+            "query": "query Class --where name~=ExceptionMapper --field id,name,filePath",
+            "content_hash": "6aa1e566b0dfce17bdf59a6832098bd841e14041e980ad1008cb0c55819b1337"
+          },
+          "command": "aos query Class --where name~=ExceptionMapper --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": true,
+          "cache_file": "/tmp/aos-REQ-001-d3-6aa1e566b0df.json",
+          "raw_count": 43,
+          "nodes": [
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.UnsupportedCommandExceptionMapper",
+              "name": "UnsupportedCommandExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/UnsupportedCommandExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.InvalidInstanceTypeMethodExceptionMapperTest",
+              "name": "InvalidInstanceTypeMethodExceptionMapperTest",
+              "filePath": "fineract-provider/src/test/java/org/apache/fineract/infrastructure/core/exceptionmapper/InvalidInstanceTypeMethodExceptionMapperTest.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.UnrecognizedQueryParamExceptionMapper",
+              "name": "UnrecognizedQueryParamExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/UnrecognizedQueryParamExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.NoAuthorizationExceptionMapper",
+              "name": "NoAuthorizationExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/NoAuthorizationExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exception.MultiDisbursementDataRequiredExceptionMapper",
+              "name": "MultiDisbursementDataRequiredExceptionMapper",
+              "filePath": "fineract-loan/src/main/java/org/apache/fineract/infrastructure/core/exception/MultiDisbursementDataRequiredExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.ConcurrencyFailureExceptionMapper",
+              "name": "ConcurrencyFailureExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/ConcurrencyFailureExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exception.LinkedAccountRequiredExceptionMapperTest",
+              "name": "LinkedAccountRequiredExceptionMapperTest",
+              "filePath": "fineract-loan/src/test/java/org/apache/fineract/infrastructure/core/exception/LinkedAccountRequiredExceptionMapperTest.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.PlatformDataIntegrityExceptionMapper",
+              "name": "PlatformDataIntegrityExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/PlatformDataIntegrityExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.PlatformDomainRuleExceptionMapper",
+              "name": "PlatformDomainRuleExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/PlatformDomainRuleExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.RollbackTransactionNotApprovedExceptionMapper",
+              "name": "RollbackTransactionNotApprovedExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/RollbackTransactionNotApprovedExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.UnsupportedParameterExceptionMapper",
+              "name": "UnsupportedParameterExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/UnsupportedParameterExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.PlatformInternalServerExceptionMapper",
+              "name": "PlatformInternalServerExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/PlatformInternalServerExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exception.LoanIdsHardLockedExceptionMapperTest",
+              "name": "LoanIdsHardLockedExceptionMapperTest",
+              "filePath": "fineract-loan/src/test/java/org/apache/fineract/infrastructure/core/exception/LoanIdsHardLockedExceptionMapperTest.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.OptimisticLockExceptionMapper",
+              "name": "OptimisticLockExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/OptimisticLockExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.JpaOptimisticLockExceptionMapper",
+              "name": "JpaOptimisticLockExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/JpaOptimisticLockExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.JakartaOptimisticLockExceptionMapper",
+              "name": "JakartaOptimisticLockExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/JakartaOptimisticLockExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.PlatformResourceNotFoundExceptionMapper",
+              "name": "PlatformResourceNotFoundExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/PlatformResourceNotFoundExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.JobIsNotFoundOrNotEnabledExceptionMapper",
+              "name": "JobIsNotFoundOrNotEnabledExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/JobIsNotFoundOrNotEnabledExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exception.MultiDisbursementDataRequiredExceptionMapperTest",
+              "name": "MultiDisbursementDataRequiredExceptionMapperTest",
+              "filePath": "fineract-loan/src/test/java/org/apache/fineract/infrastructure/core/exception/MultiDisbursementDataRequiredExceptionMapperTest.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.PlatformServiceUnavailableExceptionMapper",
+              "name": "PlatformServiceUnavailableExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/PlatformServiceUnavailableExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.DefaultExceptionMapperTest",
+              "name": "DefaultExceptionMapperTest",
+              "filePath": "fineract-core/src/test/java/org/apache/fineract/infrastructure/core/exceptionmapper/DefaultExceptionMapperTest.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.IdempotentCommandExceptionMapper",
+              "name": "IdempotentCommandExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/IdempotentCommandExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.MalformedJsonExceptionMapper",
+              "name": "MalformedJsonExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/MalformedJsonExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.InvalidJsonExceptionMapper",
+              "name": "InvalidJsonExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/InvalidJsonExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.AccessDeniedExceptionMapper",
+              "name": "AccessDeniedExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/AccessDeniedExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.security.exception.PasswordResetRequiredExceptionMapper",
+              "name": "PasswordResetRequiredExceptionMapper",
+              "filePath": "fineract-security/src/main/java/org/apache/fineract/infrastructure/security/exception/PasswordResetRequiredExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.DefaultExceptionMapper",
+              "name": "DefaultExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/DefaultExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.core.exceptionmapper.BusinessStepNotBelongsToJobExceptionMapper",
+              "name": "BusinessStepNotBelongsToJobExceptionMapper",
+              "filePath": "fineract-cob/src/main/java/org/apache/fineract/core/exceptionmapper/BusinessStepNotBelongsToJobExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.PlatformApiDataValidationExceptionMapper",
+              "name": "PlatformApiDataValidationExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/PlatformApiDataValidationExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.LoanAccountLockCannotBeOverruledExceptionMapper",
+              "name": "LoanAccountLockCannotBeOverruledExceptionMapper",
+              "filePath": "fineract-loan/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/LoanAccountLockCannotBeOverruledExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exception.LoanIdsHardLockedExceptionMapper",
+              "name": "LoanIdsHardLockedExceptionMapper",
+              "filePath": "fineract-loan/src/main/java/org/apache/fineract/infrastructure/core/exception/LoanIdsHardLockedExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.investor.exception.exceptionmapper.ExternalAssetOwnerInitiateTransferExceptionMapper",
+              "name": "ExternalAssetOwnerInitiateTransferExceptionMapper",
+              "filePath": "fineract-investor/src/main/java/org/apache/fineract/investor/exception/exceptionmapper/ExternalAssetOwnerInitiateTransferExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.core.exceptionmapper.BusinessStepExceptionMapper",
+              "name": "BusinessStepExceptionMapper",
+              "filePath": "fineract-cob/src/main/java/org/apache/fineract/core/exceptionmapper/BusinessStepExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.InvalidInstanceTypeMethodExceptionMapper",
+              "name": "InvalidInstanceTypeMethodExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/InvalidInstanceTypeMethodExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.JakartaValidationExceptionMapper",
+              "name": "JakartaValidationExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/JakartaValidationExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.JsonSyntaxExceptionMapper",
+              "name": "JsonSyntaxExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/JsonSyntaxExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.BadCredentialsExceptionMapper",
+              "name": "BadCredentialsExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/BadCredentialsExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.PlatformRequestBodyItemLimitValidationExceptionMapper",
+              "name": "PlatformRequestBodyItemLimitValidationExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/PlatformRequestBodyItemLimitValidationExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.UnAuthenticatedUserExceptionMapper",
+              "name": "UnAuthenticatedUserExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/UnAuthenticatedUserExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.JsonPathExceptionMapper",
+              "name": "JsonPathExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/JsonPathExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.InvalidTenantIdentifierExceptionMapper",
+              "name": "InvalidTenantIdentifierExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/InvalidTenantIdentifierExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exception.LinkedAccountRequiredExceptionMapper",
+              "name": "LinkedAccountRequiredExceptionMapper",
+              "filePath": "fineract-loan/src/main/java/org/apache/fineract/infrastructure/core/exception/LinkedAccountRequiredExceptionMapper.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exceptionmapper.UnsupporterOperationExceptionMapper",
+              "name": "UnsupporterOperationExceptionMapper",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/UnsupporterOperationExceptionMapper.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d3-envelope",
+          "dim": "d3",
+          "cache_key": {
+            "dimension": "d3",
+            "query": "query Class --where name=ApiGlobalErrorResponse --field id,name,filePath",
+            "content_hash": "c35d8ac8428ed25fb8d8ef67b8bc63fdde11a723436811c984e7bcb7ba331d44"
+          },
+          "command": "aos query Class --where name=ApiGlobalErrorResponse --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": true,
+          "cache_file": "/tmp/aos-REQ-001-d3-c35d8ac8428e.json",
+          "raw_count": 1,
+          "nodes": [
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.data.ApiGlobalErrorResponse",
+              "name": "ApiGlobalErrorResponse",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/data/ApiGlobalErrorResponse.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d3-exception-domainrule",
+          "dim": "d3",
+          "cache_key": {
+            "dimension": "d3",
+            "query": "query Class --where name~=AbstractPlatformDomainRuleException --field id,name,filePath",
+            "content_hash": "1b8168d05f53abe24df9f3cf8c5c9aaeff9d57b130140f5435b02365b7aef759"
+          },
+          "command": "aos query Class --where name~=AbstractPlatformDomainRuleException --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": false,
+          "cache_file": "/tmp/aos-REQ-001-d3-1b8168d05f53.json",
+          "raw_count": 1,
+          "nodes": [
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.exception.AbstractPlatformDomainRuleException",
+              "name": "AbstractPlatformDomainRuleException",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exception/AbstractPlatformDomainRuleException.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d3-apierror-gateway",
+          "dim": "d3",
+          "cache_key": {
+            "dimension": "d3",
+            "query": "query Class --where name~=ApiError --field id,name,filePath",
+            "content_hash": "7029e74c52874302d2e89862e9c242a23cfa555ad5e79af5588b035917fbf719"
+          },
+          "command": "aos query Class --where name~=ApiError --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": false,
+          "cache_file": "/tmp/aos-REQ-001-d3-7029e74c5287.json",
+          "raw_count": 1,
+          "nodes": [
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.data.ApiErrorMessageArg",
+              "name": "ApiErrorMessageArg",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/data/ApiErrorMessageArg.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        }
+      ]
+    },
+    "d4": {
+      "jobs": [
+        {
+          "name": "d4-repo-spi",
+          "dim": "d4",
+          "cache_key": {
+            "dimension": "d4",
+            "query": "query Interface --where name~=ClientIdentifierRepository --field id,name,filePath",
+            "content_hash": "d9f6f9ed428edf2663167406754029b93ce2b9d7bafde10863cfd816667533d3"
+          },
+          "command": "aos query Interface --where name~=ClientIdentifierRepository --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": true,
+          "cache_file": "/tmp/aos-REQ-001-d4-d9f6f9ed428e.json",
+          "raw_count": 1,
+          "nodes": [
+            {
+              "id": "intf:org.apache.fineract.portfolio.client.domain.ClientIdentifierRepository",
+              "name": "ClientIdentifierRepository",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/portfolio/client/domain/ClientIdentifierRepository.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d4-pkg-clientdomain",
+          "dim": "d4",
+          "cache_key": {
+            "dimension": "d4",
+            "query": "query Package --where name=org.apache.fineract.portfolio.client.domain --field id,name",
+            "content_hash": "d5610424335c052c86cfe7e428e5f16d462386a043eda80faf3d811ed8805394"
+          },
+          "command": "aos query Package --where name=org.apache.fineract.portfolio.client.domain --field id,name --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": false,
+          "cache_file": "/tmp/aos-REQ-001-d4-d5610424335c.json",
+          "raw_count": 1,
+          "nodes": [
+            {
+              "id": "pkg:org.apache.fineract.portfolio.client.domain",
+              "name": "org.apache.fineract.portfolio.client.domain"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d4-dependsOn-clientdomain",
+          "dim": "d4",
+          "cache_key": {
+            "dimension": "d4",
+            "query": "link dependsOn --src pkg:org.apache.fineract.portfolio.client.domain --field id,name",
+            "content_hash": "3aae9fe071eb0485be9139526a4da7c1f1edaee4d84c3bcee9a65ed8119512d3"
+          },
+          "command": "aos link dependsOn --src pkg:org.apache.fineract.portfolio.client.domain --field id,name --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": false,
+          "cache_file": "/tmp/aos-REQ-001-d4-3aae9fe071eb.json",
+          "raw_count": 20,
+          "nodes": [
+            {
+              "id": "pkg:org.apache.fineract.accounting.glaccount.domain",
+              "name": "org.apache.fineract.accounting.glaccount.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.infrastructure.codes.domain",
+              "name": "org.apache.fineract.infrastructure.codes.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.infrastructure.core.api",
+              "name": "org.apache.fineract.infrastructure.core.api"
+            },
+            {
+              "id": "pkg:org.apache.fineract.infrastructure.core.data",
+              "name": "org.apache.fineract.infrastructure.core.data"
+            },
+            {
+              "id": "pkg:org.apache.fineract.infrastructure.core.domain",
+              "name": "org.apache.fineract.infrastructure.core.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.infrastructure.core.exception",
+              "name": "org.apache.fineract.infrastructure.core.exception"
+            },
+            {
+              "id": "pkg:org.apache.fineract.infrastructure.core.service",
+              "name": "org.apache.fineract.infrastructure.core.service"
+            },
+            {
+              "id": "pkg:org.apache.fineract.infrastructure.security.service",
+              "name": "org.apache.fineract.infrastructure.security.service"
+            },
+            {
+              "id": "pkg:org.apache.fineract.organisation.monetary.domain",
+              "name": "org.apache.fineract.organisation.monetary.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.organisation.office.domain",
+              "name": "org.apache.fineract.organisation.office.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.organisation.staff.domain",
+              "name": "org.apache.fineract.organisation.staff.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.address.domain",
+              "name": "org.apache.fineract.portfolio.address.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.charge.domain",
+              "name": "org.apache.fineract.portfolio.charge.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.charge.exception",
+              "name": "org.apache.fineract.portfolio.charge.exception"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.client.api",
+              "name": "org.apache.fineract.portfolio.client.api"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.client.domain.search",
+              "name": "org.apache.fineract.portfolio.client.domain.search"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.client.exception",
+              "name": "org.apache.fineract.portfolio.client.exception"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.group.domain",
+              "name": "org.apache.fineract.portfolio.group.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.paymentdetail.domain",
+              "name": "org.apache.fineract.portfolio.paymentdetail.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.useradministration.domain",
+              "name": "org.apache.fineract.useradministration.domain"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d4-pkg-provider-savings",
+          "dim": "d4",
+          "cache_key": {
+            "dimension": "d4",
+            "query": "query Package --where name=org.apache.fineract.portfolio.savings.service --field id,name",
+            "content_hash": "aede496c351797d98afd6f7381629b9b47aae8d4ba08ba07ffd58a246d276ea7"
+          },
+          "command": "aos query Package --where name=org.apache.fineract.portfolio.savings.service --field id,name --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": false,
+          "cache_file": "/tmp/aos-REQ-001-d4-aede496c3517.json",
+          "raw_count": 1,
+          "nodes": [
+            {
+              "id": "pkg:org.apache.fineract.portfolio.savings.service",
+              "name": "org.apache.fineract.portfolio.savings.service"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d4-dependsOn-providersavings",
+          "dim": "d4",
+          "cache_key": {
+            "dimension": "d4",
+            "query": "link dependsOn --src pkg:org.apache.fineract.portfolio.savings.service --field id,name",
+            "content_hash": "48fc7927d4e5512a7da8d24619f4bfae2bf1878951e9f20ae96a54d30f0aba9b"
+          },
+          "command": "aos link dependsOn --src pkg:org.apache.fineract.portfolio.savings.service --field id,name --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": false,
+          "cache_file": "/tmp/aos-REQ-001-d4-48fc7927d4e5.json",
+          "raw_count": 82,
+          "nodes": [
+            {
+              "id": "pkg:org.apache.fineract.accounting.common",
+              "name": "org.apache.fineract.accounting.common"
+            },
+            {
+              "id": "pkg:org.apache.fineract.accounting.glaccount.data",
+              "name": "org.apache.fineract.accounting.glaccount.data"
+            },
+            {
+              "id": "pkg:org.apache.fineract.accounting.journalentry.domain",
+              "name": "org.apache.fineract.accounting.journalentry.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.accounting.journalentry.service",
+              "name": "org.apache.fineract.accounting.journalentry.service"
+            },
+            {
+              "id": "pkg:org.apache.fineract.accounting.producttoaccountmapping.service",
+              "name": "org.apache.fineract.accounting.producttoaccountmapping.service"
+            },
+            {
+              "id": "pkg:org.apache.fineract.commands.domain",
+              "name": "org.apache.fineract.commands.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.commands.service",
+              "name": "org.apache.fineract.commands.service"
+            },
+            {
+              "id": "pkg:org.apache.fineract.infrastructure.accountnumberformat.domain",
+              "name": "org.apache.fineract.infrastructure.accountnumberformat.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.infrastructure.businessdate.domain",
+              "name": "org.apache.fineract.infrastructure.businessdate.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.infrastructure.codes.data",
+              "name": "org.apache.fineract.infrastructure.codes.data"
+            },
+            {
+              "id": "pkg:org.apache.fineract.infrastructure.codes.service",
+              "name": "org.apache.fineract.infrastructure.codes.service"
+            },
+            {
+              "id": "pkg:org.apache.fineract.infrastructure.configuration.domain",
+              "name": "org.apache.fineract.infrastructure.configuration.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.infrastructure.core.api",
+              "name": "org.apache.fineract.infrastructure.core.api"
+            },
+            {
+              "id": "pkg:org.apache.fineract.infrastructure.core.data",
+              "name": "org.apache.fineract.infrastructure.core.data"
+            },
+            {
+              "id": "pkg:org.apache.fineract.infrastructure.core.domain",
+              "name": "org.apache.fineract.infrastructure.core.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.infrastructure.core.exception",
+              "name": "org.apache.fineract.infrastructure.core.exception"
+            },
+            {
+              "id": "pkg:org.apache.fineract.infrastructure.core.serialization",
+              "name": "org.apache.fineract.infrastructure.core.serialization"
+            },
+            {
+              "id": "pkg:org.apache.fineract.infrastructure.core.service",
+              "name": "org.apache.fineract.infrastructure.core.service"
+            },
+            {
+              "id": "pkg:org.apache.fineract.infrastructure.core.service.database",
+              "name": "org.apache.fineract.infrastructure.core.service.database"
+            },
+            {
+              "id": "pkg:org.apache.fineract.infrastructure.dataqueries.data",
+              "name": "org.apache.fineract.infrastructure.dataqueries.data"
+            },
+            {
+              "id": "pkg:org.apache.fineract.infrastructure.dataqueries.service",
+              "name": "org.apache.fineract.infrastructure.dataqueries.service"
+            },
+            {
+              "id": "pkg:org.apache.fineract.infrastructure.entityaccess.domain",
+              "name": "org.apache.fineract.infrastructure.entityaccess.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.infrastructure.entityaccess.service",
+              "name": "org.apache.fineract.infrastructure.entityaccess.service"
+            },
+            {
+              "id": "pkg:org.apache.fineract.infrastructure.event.business.domain.deposit",
+              "name": "org.apache.fineract.infrastructure.event.business.domain.deposit"
+            },
+            {
+              "id": "pkg:org.apache.fineract.infrastructure.event.business.domain.savings",
+              "name": "org.apache.fineract.infrastructure.event.business.domain.savings"
+            },
+            {
+              "id": "pkg:org.apache.fineract.infrastructure.event.business.service",
+              "name": "org.apache.fineract.infrastructure.event.business.service"
+            },
+            {
+              "id": "pkg:org.apache.fineract.infrastructure.jobs.exception",
+              "name": "org.apache.fineract.infrastructure.jobs.exception"
+            },
+            {
+              "id": "pkg:org.apache.fineract.infrastructure.security.service",
+              "name": "org.apache.fineract.infrastructure.security.service"
+            },
+            {
+              "id": "pkg:org.apache.fineract.infrastructure.security.utils",
+              "name": "org.apache.fineract.infrastructure.security.utils"
+            },
+            {
+              "id": "pkg:org.apache.fineract.organisation.holiday.domain",
+              "name": "org.apache.fineract.organisation.holiday.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.organisation.monetary.data",
+              "name": "org.apache.fineract.organisation.monetary.data"
+            },
+            {
+              "id": "pkg:org.apache.fineract.organisation.monetary.domain",
+              "name": "org.apache.fineract.organisation.monetary.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.organisation.office.domain",
+              "name": "org.apache.fineract.organisation.office.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.organisation.staff.data",
+              "name": "org.apache.fineract.organisation.staff.data"
+            },
+            {
+              "id": "pkg:org.apache.fineract.organisation.staff.domain",
+              "name": "org.apache.fineract.organisation.staff.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.organisation.staff.service",
+              "name": "org.apache.fineract.organisation.staff.service"
+            },
+            {
+              "id": "pkg:org.apache.fineract.organisation.workingdays.domain",
+              "name": "org.apache.fineract.organisation.workingdays.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.account",
+              "name": "org.apache.fineract.portfolio.account"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.account.data",
+              "name": "org.apache.fineract.portfolio.account.data"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.account.domain",
+              "name": "org.apache.fineract.portfolio.account.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.account.service",
+              "name": "org.apache.fineract.portfolio.account.service"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.accountdetails.data",
+              "name": "org.apache.fineract.portfolio.accountdetails.data"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.accountdetails.service",
+              "name": "org.apache.fineract.portfolio.accountdetails.service"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.calendar.data",
+              "name": "org.apache.fineract.portfolio.calendar.data"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.calendar.domain",
+              "name": "org.apache.fineract.portfolio.calendar.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.calendar.service",
+              "name": "org.apache.fineract.portfolio.calendar.service"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.charge.data",
+              "name": "org.apache.fineract.portfolio.charge.data"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.charge.domain",
+              "name": "org.apache.fineract.portfolio.charge.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.charge.exception",
+              "name": "org.apache.fineract.portfolio.charge.exception"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.charge.service",
+              "name": "org.apache.fineract.portfolio.charge.service"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.charge.util",
+              "name": "org.apache.fineract.portfolio.charge.util"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.client.api",
+              "name": "org.apache.fineract.portfolio.client.api"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.client.data",
+              "name": "org.apache.fineract.portfolio.client.data"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.client.domain",
+              "name": "org.apache.fineract.portfolio.client.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.client.exception",
+              "name": "org.apache.fineract.portfolio.client.exception"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.client.service",
+              "name": "org.apache.fineract.portfolio.client.service"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.common.domain",
+              "name": "org.apache.fineract.portfolio.common.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.common.service",
+              "name": "org.apache.fineract.portfolio.common.service"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.group.data",
+              "name": "org.apache.fineract.portfolio.group.data"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.group.domain",
+              "name": "org.apache.fineract.portfolio.group.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.group.exception",
+              "name": "org.apache.fineract.portfolio.group.exception"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.group.service",
+              "name": "org.apache.fineract.portfolio.group.service"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.interestratechart.data",
+              "name": "org.apache.fineract.portfolio.interestratechart.data"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.interestratechart.incentive",
+              "name": "org.apache.fineract.portfolio.interestratechart.incentive"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.interestratechart.service",
+              "name": "org.apache.fineract.portfolio.interestratechart.service"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.loanaccount.domain",
+              "name": "org.apache.fineract.portfolio.loanaccount.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.note.domain",
+              "name": "org.apache.fineract.portfolio.note.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.paymentdetail.data",
+              "name": "org.apache.fineract.portfolio.paymentdetail.data"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.paymentdetail.domain",
+              "name": "org.apache.fineract.portfolio.paymentdetail.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.paymentdetail.service",
+              "name": "org.apache.fineract.portfolio.paymentdetail.service"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.paymenttype.data",
+              "name": "org.apache.fineract.portfolio.paymenttype.data"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.paymenttype.service",
+              "name": "org.apache.fineract.portfolio.paymenttype.service"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.savings",
+              "name": "org.apache.fineract.portfolio.savings"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.savings.data",
+              "name": "org.apache.fineract.portfolio.savings.data"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.savings.domain",
+              "name": "org.apache.fineract.portfolio.savings.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.savings.domain.interest",
+              "name": "org.apache.fineract.portfolio.savings.domain.interest"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.savings.exception",
+              "name": "org.apache.fineract.portfolio.savings.exception"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.tax.data",
+              "name": "org.apache.fineract.portfolio.tax.data"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.tax.domain",
+              "name": "org.apache.fineract.portfolio.tax.domain"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.tax.service",
+              "name": "org.apache.fineract.portfolio.tax.service"
+            },
+            {
+              "id": "pkg:org.apache.fineract.portfolio.transfer.api",
+              "name": "org.apache.fineract.portfolio.transfer.api"
+            },
+            {
+              "id": "pkg:org.apache.fineract.useradministration.domain",
+              "name": "org.apache.fineract.useradministration.domain"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        }
+      ]
+    },
+    "d5": {
+      "jobs": [
+        {
+          "name": "d5-calledby-transferfunds",
+          "dim": "d5",
+          "cache_key": {
+            "dimension": "d5",
+            "query": "link calledBy --src mtd:org.apache.fineract.portfolio.account.service.AccountTransfersWritePlatformServiceImpl.transferFunds(:AccountTransferDTO) --field id,name,filePath",
+            "content_hash": "3f42d39b65a435e5e5b1a6f1cc425e83d27e11ae4d9f9bb22e859ab138bde6a8"
+          },
+          "command": "aos link calledBy --src mtd:org.apache.fineract.portfolio.account.service.AccountTransfersWritePlatformServiceImpl.transferFunds(:AccountTransferDTO) --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": true,
+          "cache_file": "/tmp/aos-REQ-001-d5-3f42d39b65a4.json",
+          "raw_count": 15,
+          "nodes": [
+            {
+              "id": "mtd:org.apache.fineract.portfolio.account.jobs.executestandinginstructions.ExecuteStandingInstructionsTasklet.transferAmount(:List<Throwable>:AccountTransferDTO:Long)",
+              "name": "transferAmount",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/account/jobs/executestandinginstructions/ExecuteStandingInstructionsTasklet.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.guarantor.service.GuarantorDomainServiceImpl.transferAmount(:AccountTransferDTO)",
+              "name": "transferAmount",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/loanaccount/guarantor/service/GuarantorDomainServiceImpl.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.jobs.transferfeechargeforloans.TransferFeeChargeForLoansTasklet.transferFeeCharge(:AccountTransferDTO:List<Throwable>)",
+              "name": "transferFeeCharge",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/loanaccount/jobs/transferfeechargeforloans/TransferFeeChargeForLoansTasklet.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanChargeWritePlatformServiceImpl.payLoanCharge(:Long:Long:JsonCommand:boolean)",
+              "name": "payLoanCharge",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/loanaccount/service/LoanChargeWritePlatformServiceImpl.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.bulkLoanDisbursal(:JsonCommand:CollectionSheetBulkDisbursalCommand:Boolean)",
+              "name": "bulkLoanDisbursal",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/loanaccount/service/LoanWritePlatformServiceJpaRepositoryImpl.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.disburseLoan(:Long:JsonCommand:Boolean:Boolean)",
+              "name": "disburseLoan",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/loanaccount/service/LoanWritePlatformServiceJpaRepositoryImpl.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.disburseLoanToSavings(:Loan:JsonCommand:Money:PaymentDetail)",
+              "name": "disburseLoanToSavings",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/loanaccount/service/LoanWritePlatformServiceJpaRepositoryImpl.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.domain.DepositAccountDomainServiceJpa.handleFDAccountClosure(:FixedDepositAccount:PaymentDetail:AppUser:JsonCommand:Map<String, Object>)",
+              "name": "handleFDAccountClosure",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/savings/domain/DepositAccountDomainServiceJpa.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.domain.DepositAccountDomainServiceJpa.handleFDAccountMaturityClosure(:FixedDepositAccount:PaymentDetail:AppUser:DateTimeFormatter:LocalDate:Integer:Long:String:Map<String, Object>)",
+              "name": "handleFDAccountMaturityClosure",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/savings/domain/DepositAccountDomainServiceJpa.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.domain.DepositAccountDomainServiceJpa.handleFDAccountPreMatureClosure(:FixedDepositAccount:PaymentDetail:AppUser:JsonCommand:Map<String, Object>)",
+              "name": "handleFDAccountPreMatureClosure",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/savings/domain/DepositAccountDomainServiceJpa.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.domain.DepositAccountDomainServiceJpa.handleRDAccountClosure(:RecurringDepositAccount:PaymentDetail:AppUser:JsonCommand:Map<String, Object>)",
+              "name": "handleRDAccountClosure",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/savings/domain/DepositAccountDomainServiceJpa.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.domain.DepositAccountDomainServiceJpa.handleRDAccountPreMatureClosure(:RecurringDepositAccount:PaymentDetail:AppUser:JsonCommand:Map<String, Object>)",
+              "name": "handleRDAccountPreMatureClosure",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/savings/domain/DepositAccountDomainServiceJpa.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.jobs.transferinteresttosavings.TransferInterestToSavingsTasklet.execute(:StepContribution:ChunkContext)",
+              "name": "execute",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/savings/jobs/transferinteresttosavings/TransferInterestToSavingsTasklet.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.DepositAccountWritePlatformServiceJpaRepositoryImpl.activateFDAccount(:Long:JsonCommand)",
+              "name": "activateFDAccount",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/savings/service/DepositAccountWritePlatformServiceJpaRepositoryImpl.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.service.DepositAccountWritePlatformServiceJpaRepositoryImpl.activateRDAccount(:Long:JsonCommand)",
+              "name": "activateRDAccount",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/savings/service/DepositAccountWritePlatformServiceJpaRepositoryImpl.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d5-calledby-transfercreate",
+          "dim": "d5",
+          "cache_key": {
+            "dimension": "d5",
+            "query": "link calledBy --src mtd:org.apache.fineract.portfolio.account.service.AccountTransfersWritePlatformServiceImpl.create(:JsonCommand) --field id,name,filePath",
+            "content_hash": "f51259ab12be279669aea4c9dcf1ea35ffc34485cedc166b2f9df46a91b1a51c"
+          },
+          "command": "aos link calledBy --src mtd:org.apache.fineract.portfolio.account.service.AccountTransfersWritePlatformServiceImpl.create(:JsonCommand) --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": true,
+          "cache_file": "/tmp/aos-REQ-001-d5-f51259ab12be.json",
+          "raw_count": 1,
+          "nodes": [
+            {
+              "id": "mtd:org.apache.fineract.portfolio.account.handler.CreateAccountTransferCommandHandler.processCommand(:JsonCommand)",
+              "name": "processCommand",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/account/handler/CreateAccountTransferCommandHandler.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d5-calledby-gsimdeposit",
+          "dim": "d5",
+          "cache_key": {
+            "dimension": "d5",
+            "query": "link calledBy --src mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.gsimDeposit(:Long:JsonCommand) --field id,name,filePath",
+            "content_hash": "3d1cff22ae544c205bc56291b1097eda8fa7fe2152efcc64628c383e046c8f38"
+          },
+          "command": "aos link calledBy --src mtd:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImpl.gsimDeposit(:Long:JsonCommand) --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": false,
+          "cache_file": "/tmp/aos-REQ-001-d5-3d1cff22ae54.json",
+          "raw_count": 1,
+          "nodes": [
+            {
+              "id": "mtd:org.apache.fineract.portfolio.savings.handler.GSIMDepositCommandHandler.processCommand(:JsonCommand)",
+              "name": "processCommand",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/savings/handler/GSIMDepositCommandHandler.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d5-calledby-loanbulkrepay",
+          "dim": "d5",
+          "cache_key": {
+            "dimension": "d5",
+            "query": "link calledBy --src mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.makeLoanBulkRepayment(:CollectionSheetBulkRepaymentCommand) --field id,name,filePath",
+            "content_hash": "fa50832db8ecb295a21338b4064b0af50b1c1fdda70dc751bbfb8b2483a06ecb"
+          },
+          "command": "aos link calledBy --src mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.makeLoanBulkRepayment(:CollectionSheetBulkRepaymentCommand) --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": false,
+          "cache_file": "/tmp/aos-REQ-001-d5-fa50832db8ec.json",
+          "raw_count": 1,
+          "nodes": [
+            {
+              "id": "mtd:org.apache.fineract.portfolio.collectionsheet.service.CollectionSheetWritePlatformServiceJpaRepositoryImpl.updateBulkRepayments(:JsonCommand:PaymentDetail)",
+              "name": "updateBulkRepayments",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/collectionsheet/service/CollectionSheetWritePlatformServiceJpaRepositoryImpl.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d5-calledby-glimrepay",
+          "dim": "d5",
+          "cache_key": {
+            "dimension": "d5",
+            "query": "link calledBy --src mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.makeGLIMLoanRepayment(:Long:JsonCommand) --field id,name,filePath",
+            "content_hash": "18140962e4c7b58f97593070d2168b68f154fda0e9a54c2774b9d5e417e5e001"
+          },
+          "command": "aos link calledBy --src mtd:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImpl.makeGLIMLoanRepayment(:Long:JsonCommand) --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": false,
+          "cache_file": "/tmp/aos-REQ-001-d5-18140962e4c7.json",
+          "raw_count": 1,
+          "nodes": [
+            {
+              "id": "mtd:org.apache.fineract.portfolio.loanaccount.handler.GLIMBulkRepaymentCommandHandler.processCommand(:JsonCommand)",
+              "name": "processCommand",
+              "filePath": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/handler/GLIMBulkRepaymentCommandHandler.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d5-query-batch",
+          "dim": "d5",
+          "cache_key": {
+            "dimension": "d5",
+            "query": "query Class --where name~=BatchApiResource --field id,name,filePath",
+            "content_hash": "fa43016b26956251a16f0018dd834ef71ee13b7622149d94cab68c24ddeaeafd"
+          },
+          "command": "aos query Class --where name~=BatchApiResource --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": false,
+          "cache_file": "/tmp/aos-REQ-001-d5-fa43016b2695.json",
+          "raw_count": 3,
+          "nodes": [
+            {
+              "id": "cls:org.apache.fineract.batch.api.BatchApiResourceSwagger$PostBatchesRequest",
+              "name": "BatchApiResourceSwagger$PostBatchesRequest",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/batch/api/BatchApiResourceSwagger.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.batch.api.BatchApiResource",
+              "name": "BatchApiResource",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/batch/api/BatchApiResource.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.batch.api.BatchApiResourceSwagger",
+              "name": "BatchApiResourceSwagger",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/batch/api/BatchApiResourceSwagger.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d5-query-collectionsheet",
+          "dim": "d5",
+          "cache_key": {
+            "dimension": "d5",
+            "query": "query Class --where name~=CollectionSheetWritePlatformService --field id,name,filePath",
+            "content_hash": "1cded5eb6805230778dbfb4419a8890800691578f81724ae72fb96b6dc238087"
+          },
+          "command": "aos query Class --where name~=CollectionSheetWritePlatformService --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": false,
+          "cache_file": "/tmp/aos-REQ-001-d5-1cded5eb6805.json",
+          "raw_count": 1,
+          "nodes": [
+            {
+              "id": "cls:org.apache.fineract.portfolio.collectionsheet.service.CollectionSheetWritePlatformServiceJpaRepositoryImpl",
+              "name": "CollectionSheetWritePlatformServiceJpaRepositoryImpl",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/collectionsheet/service/CollectionSheetWritePlatformServiceJpaRepositoryImpl.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        }
+      ]
+    },
+    "d6": {
+      "jobs": [
+        {
+          "name": "d6-config-count",
+          "dim": "d6",
+          "cache_key": {
+            "dimension": "d6",
+            "query": "count Class --where name~=Configuration",
+            "content_hash": "2a00ad9c314dda587a9311a7e08eba26fa24769b9ee4c035b6cd111045b2d40b"
+          },
+          "command": "aos count Class --where name~=Configuration --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": true,
+          "cache_file": "/tmp/aos-REQ-001-d6-2a00ad9c314d.json",
+          "raw_count": 238,
+          "nodes": [],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d6-query-fineractprops",
+          "dim": "d6",
+          "cache_key": {
+            "dimension": "d6",
+            "query": "query Class --where name=FineractProperties --field id,name,filePath",
+            "content_hash": "9ae5533c6d1c8a48921a1be225d834084caf9d430167fa89729b2c1a031ebb8d"
+          },
+          "command": "aos query Class --where name=FineractProperties --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": false,
+          "cache_file": "/tmp/aos-REQ-001-d6-9ae5533c6d1c.json",
+          "raw_count": 1,
+          "nodes": [
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.config.FineractProperties",
+              "name": "FineractProperties",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/config/FineractProperties.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d6-query-autoconfig",
+          "dim": "d6",
+          "cache_key": {
+            "dimension": "d6",
+            "query": "query Class --where name~=AutoConfiguration --field id,name,filePath",
+            "content_hash": "d9fc57a7b160c9a5fd4dd7ce04dbd191fed8e53e3371b8a700dc32e69fe6fe9c"
+          },
+          "command": "aos query Class --where name~=AutoConfiguration --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": false,
+          "cache_file": "/tmp/aos-REQ-001-d6-d9fc57a7b160.json",
+          "raw_count": 10,
+          "nodes": [
+            {
+              "id": "cls:org.apache.fineract.command.jdbc.starter.JdbcCommandAutoConfiguration",
+              "name": "JdbcCommandAutoConfiguration",
+              "filePath": "fineract-command-jdbc/src/main/java/org/apache/fineract/command/jdbc/starter/JdbcCommandAutoConfiguration.java"
+            },
+            {
+              "id": "cls:com.acme.fineract.loan.starter.AcmeLoanAutoConfiguration",
+              "name": "AcmeLoanAutoConfiguration",
+              "filePath": "custom/acme/loan/starter/src/main/java/com/acme/fineract/loan/starter/AcmeLoanAutoConfiguration.java"
+            },
+            {
+              "id": "cls:com.acme.fineract.portfolio.note.starter.AcmeNoteAutoConfiguration",
+              "name": "AcmeNoteAutoConfiguration",
+              "filePath": "custom/acme/note/starter/src/main/java/com/acme/fineract/portfolio/note/starter/AcmeNoteAutoConfiguration.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.command.async.starter.AsyncCommandAutoConfiguration",
+              "name": "AsyncCommandAutoConfiguration",
+              "filePath": "fineract-command-async/src/main/java/org/apache/fineract/command/async/starter/AsyncCommandAutoConfiguration.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.command.starter.CommandAutoConfiguration",
+              "name": "CommandAutoConfiguration",
+              "filePath": "fineract-command/src/main/java/org/apache/fineract/command/starter/CommandAutoConfiguration.java"
+            },
+            {
+              "id": "cls:com.acme.fineract.event.starter.AcmeEventAutoConfiguration",
+              "name": "AcmeEventAutoConfiguration",
+              "filePath": "custom/acme/event/starter/src/main/java/com/acme/fineract/event/starter/AcmeEventAutoConfiguration.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.infrastructure.dataqueries.starter.DataQueriesAutoConfiguration",
+              "name": "DataQueriesAutoConfiguration",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/infrastructure/dataqueries/starter/DataQueriesAutoConfiguration.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.command.audit.starter.AuditCommandAutoConfiguration",
+              "name": "AuditCommandAutoConfiguration",
+              "filePath": "fineract-command-audit/src/main/java/org/apache/fineract/command/audit/starter/AuditCommandAutoConfiguration.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.command.disruptor.starter.DisruptorCommandAutoConfiguration",
+              "name": "DisruptorCommandAutoConfiguration",
+              "filePath": "fineract-command-disruptor/src/main/java/org/apache/fineract/command/disruptor/starter/DisruptorCommandAutoConfiguration.java"
+            },
+            {
+              "id": "cls:com.abnk.fineract.localization.starter.AbnkLocalizationAutoConfiguration",
+              "name": "AbnkLocalizationAutoConfiguration",
+              "filePath": "custom/abnk/localization/starter/src/main/java/com/abnk/fineract/localization/starter/AbnkLocalizationAutoConfiguration.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d6-query-configprops",
+          "dim": "d6",
+          "cache_key": {
+            "dimension": "d6",
+            "query": "query Class --where name~=ConfigurationProperties --field id,name,filePath",
+            "content_hash": "ad84087bcb00488e67a43c4d9977312b81451f62a5696e0d483e7a6a11d09b4c"
+          },
+          "command": "aos query Class --where name~=ConfigurationProperties --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": false,
+          "cache_file": "/tmp/aos-REQ-001-d6-ad84087bcb00.json",
+          "raw_count": 1,
+          "nodes": [
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.config.ExplicitConfigurationPropertiesFactory",
+              "name": "ExplicitConfigurationPropertiesFactory",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/config/ExplicitConfigurationPropertiesFactory.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        }
+      ]
+    },
+    "d7": {
+      "jobs": [
+        {
+          "name": "d7-savings-write-test",
+          "dim": "d7",
+          "cache_key": {
+            "dimension": "d7",
+            "query": "query Class --where name~=SavingsAccountWritePlatformServiceJpaRepositoryImplTest --field id,name,filePath",
+            "content_hash": "5a37f1f2ddd909d44739c4b490fcfc6343062c7305678d4badc61e0ce9aaec79"
+          },
+          "command": "aos query Class --where name~=SavingsAccountWritePlatformServiceJpaRepositoryImplTest --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": true,
+          "cache_file": "/tmp/aos-REQ-001-d7-5a37f1f2ddd9.json",
+          "raw_count": 1,
+          "nodes": [
+            {
+              "id": "cls:org.apache.fineract.portfolio.savings.service.SavingsAccountWritePlatformServiceJpaRepositoryImplTest",
+              "name": "SavingsAccountWritePlatformServiceJpaRepositoryImplTest",
+              "filePath": "fineract-provider/src/test/java/org/apache/fineract/portfolio/savings/service/SavingsAccountWritePlatformServiceJpaRepositoryImplTest.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d7-loan-write-test",
+          "dim": "d7",
+          "cache_key": {
+            "dimension": "d7",
+            "query": "query Class --where name~=LoanWritePlatformServiceJpaRepositoryImplTest --field id,name,filePath",
+            "content_hash": "180e8f207f3a76d26f7cf189f8db9d039fd8f6bba3268a5186f0083623e61264"
+          },
+          "command": "aos query Class --where name~=LoanWritePlatformServiceJpaRepositoryImplTest --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": true,
+          "cache_file": "/tmp/aos-REQ-001-d7-180e8f207f3a.json",
+          "raw_count": 2,
+          "nodes": [
+            {
+              "id": "cls:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImplTest",
+              "name": "LoanWritePlatformServiceJpaRepositoryImplTest",
+              "filePath": "fineract-provider/src/test/java/org/apache/fineract/portfolio/loanaccount/service/LoanWritePlatformServiceJpaRepositoryImplTest.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformServiceJpaRepositoryImplTest$DisbursementFixture",
+              "name": "LoanWritePlatformServiceJpaRepositoryImplTest$DisbursementFixture",
+              "filePath": "fineract-provider/src/test/java/org/apache/fineract/portfolio/loanaccount/service/LoanWritePlatformServiceJpaRepositoryImplTest.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d7-transfer-test",
+          "dim": "d7",
+          "cache_key": {
+            "dimension": "d7",
+            "query": "query Class --where name~=SavingsAccountTransfersServiceImplTest --field id,name,filePath",
+            "content_hash": "b19caced93c6e1db8c8ad42d211b9dcb4a495181f88cb2496d131b4f0405fe06"
+          },
+          "command": "aos query Class --where name~=SavingsAccountTransfersServiceImplTest --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": false,
+          "cache_file": "/tmp/aos-REQ-001-d7-b19caced93c6.json",
+          "raw_count": 1,
+          "nodes": [
+            {
+              "id": "cls:org.apache.fineract.portfolio.account.service.SavingsAccountTransfersServiceImplTest",
+              "name": "SavingsAccountTransfersServiceImplTest",
+              "filePath": "fineract-provider/src/test/java/org/apache/fineract/portfolio/account/service/SavingsAccountTransfersServiceImplTest.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d7-clientidentifier-test",
+          "dim": "d7",
+          "cache_key": {
+            "dimension": "d7",
+            "query": "query Class --where name~=ClientIdentifier --field id,name,filePath",
+            "content_hash": "b78fb8f1d41833182a4bfb816eb8ead3f44861a4d4a0a29fb603062ce056d740"
+          },
+          "command": "aos query Class --where name~=ClientIdentifier --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": false,
+          "cache_file": "/tmp/aos-REQ-001-d7-b78fb8f1d418.json",
+          "raw_count": 25,
+          "nodes": [
+            {
+              "id": "cls:org.apache.fineract.portfolio.client.domain.ClientIdentifier",
+              "name": "ClientIdentifier",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/portfolio/client/domain/ClientIdentifier.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.portfolio.client.handler.DeleteClientIdentifierCommandHandler",
+              "name": "DeleteClientIdentifierCommandHandler",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/client/handler/DeleteClientIdentifierCommandHandler.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.portfolio.client.command.ClientIdentifierCommand",
+              "name": "ClientIdentifierCommand",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/client/command/ClientIdentifierCommand.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.integrationtests.client.feign.helpers.ClientIdentifierCommandsApi$ClearIdentifierDatesRequest",
+              "name": "ClientIdentifierCommandsApi$ClearIdentifierDatesRequest",
+              "filePath": "integration-tests/src/test/java/org/apache/fineract/integrationtests/client/feign/helpers/ClientIdentifierCommandsApi.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.portfolio.client.data.ClientIdentifierData",
+              "name": "ClientIdentifierData",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/client/data/ClientIdentifierData.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.portfolio.client.handler.CreateClientIdentifierCommandHandler",
+              "name": "CreateClientIdentifierCommandHandler",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/client/handler/CreateClientIdentifierCommandHandler.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.portfolio.client.handler.UpdateClientIdentifierCommandHandler",
+              "name": "UpdateClientIdentifierCommandHandler",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/client/handler/UpdateClientIdentifierCommandHandler.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.portfolio.client.service.ClientIdentifierReadPlatformServiceImpl$ClientIdentityMapper",
+              "name": "ClientIdentifierReadPlatformServiceImpl$ClientIdentityMapper",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/client/service/ClientIdentifierReadPlatformServiceImpl.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.portfolio.client.api.ClientIdentifiersApiResourceSwagger$PutClientsClientIdIdentifiersIdentifierIdChanges",
+              "name": "ClientIdentifiersApiResourceSwagger$PutClientsClientIdIdentifiersIdentifierIdChanges",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/client/api/ClientIdentifiersApiResourceSwagger.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.portfolio.client.api.ClientIdentifiersApiResourceSwagger$PutClientsClientIdIdentifiersIdentifierIdResponse",
+              "name": "ClientIdentifiersApiResourceSwagger$PutClientsClientIdIdentifiersIdentifierIdResponse",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/client/api/ClientIdentifiersApiResourceSwagger.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.portfolio.client.api.ClientIdentifiersApiResourceSwagger$GetClientsClientIdIdentifiersResponse",
+              "name": "ClientIdentifiersApiResourceSwagger$GetClientsClientIdIdentifiersResponse",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/client/api/ClientIdentifiersApiResourceSwagger.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.portfolio.client.api.ClientIdentifiersApiResourceSwagger$PostClientsClientIdIdentifiersResponse",
+              "name": "ClientIdentifiersApiResourceSwagger$PostClientsClientIdIdentifiersResponse",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/client/api/ClientIdentifiersApiResourceSwagger.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.portfolio.client.serialization.ClientIdentifierCommandFromApiJsonDeserializer",
+              "name": "ClientIdentifierCommandFromApiJsonDeserializer",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/client/serialization/ClientIdentifierCommandFromApiJsonDeserializer.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.portfolio.client.exception.ClientIdentifierNotFoundException",
+              "name": "ClientIdentifierNotFoundException",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/client/exception/ClientIdentifierNotFoundException.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.portfolio.client.api.ClientIdentifiersApiResourceSwagger$DeleteClientsClientIdIdentifiersIdentifierIdResponse",
+              "name": "ClientIdentifiersApiResourceSwagger$DeleteClientsClientIdIdentifiersIdentifierIdResponse",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/client/api/ClientIdentifiersApiResourceSwagger.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.portfolio.client.api.ClientIdentifiersApiResourceSwagger$PostClientsClientIdIdentifiersRequest",
+              "name": "ClientIdentifiersApiResourceSwagger$PostClientsClientIdIdentifiersRequest",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/client/api/ClientIdentifiersApiResourceSwagger.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.portfolio.client.domain.ClientIdentifierStatus",
+              "name": "ClientIdentifierStatus",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/portfolio/client/domain/ClientIdentifierStatus.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.portfolio.client.api.ClientIdentifiersApiResourceSwagger",
+              "name": "ClientIdentifiersApiResourceSwagger",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/client/api/ClientIdentifiersApiResourceSwagger.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.portfolio.client.data.ClientIdentifierRequest",
+              "name": "ClientIdentifierRequest",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/client/data/ClientIdentifierRequest.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.portfolio.client.api.ClientIdentifiersApiResource",
+              "name": "ClientIdentifiersApiResource",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/client/api/ClientIdentifiersApiResource.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.portfolio.client.service.ClientReadPlatformServiceImpl$ClientIdentifierMapper",
+              "name": "ClientReadPlatformServiceImpl$ClientIdentifierMapper",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/client/service/ClientReadPlatformServiceImpl.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.portfolio.client.service.ClientIdentifierReadPlatformServiceImpl",
+              "name": "ClientIdentifierReadPlatformServiceImpl",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/client/service/ClientIdentifierReadPlatformServiceImpl.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.portfolio.client.service.ClientIdentifierWritePlatformServiceJpaRepositoryImpl",
+              "name": "ClientIdentifierWritePlatformServiceJpaRepositoryImpl",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/client/service/ClientIdentifierWritePlatformServiceJpaRepositoryImpl.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.integrationtests.client.ClientIdentifierTest",
+              "name": "ClientIdentifierTest",
+              "filePath": "integration-tests/src/test/java/org/apache/fineract/integrationtests/client/ClientIdentifierTest.java"
+            },
+            {
+              "id": "cls:org.apache.fineract.portfolio.client.exception.DuplicateClientIdentifierException",
+              "name": "DuplicateClientIdentifierException",
+              "filePath": "fineract-provider/src/main/java/org/apache/fineract/portfolio/client/exception/DuplicateClientIdentifierException.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        }
+      ]
+    },
+    "d8": {
+      "jobs": [
+        {
+          "name": "d8-businessdate",
+          "dim": "d8",
+          "cache_key": {
+            "dimension": "d8",
+            "query": "query Method --where name=getBusinessLocalDate --field id,name,filePath",
+            "content_hash": "a5818efd2159bb4a75064eedc2b7064845b2fa474da04d6e4cf2fdeb041a16a2"
+          },
+          "command": "aos query Method --where name=getBusinessLocalDate --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": false,
+          "cache_file": "/tmp/aos-REQ-001-d8-a5818efd2159.json",
+          "raw_count": 2,
+          "nodes": [
+            {
+              "id": "mtd:org.apache.fineract.test.helper.BusinessDateHelper.getBusinessLocalDate",
+              "name": "getBusinessLocalDate",
+              "filePath": "fineract-e2e-tests-core/src/test/java/org/apache/fineract/test/helper/BusinessDateHelper.java"
+            },
+            {
+              "id": "mtd:org.apache.fineract.infrastructure.core.service.DateUtils.getBusinessLocalDate",
+              "name": "getBusinessLocalDate",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/service/DateUtils.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d8-clientstatus",
+          "dim": "d8",
+          "cache_key": {
+            "dimension": "d8",
+            "query": "query Class --where name=ClientIdentifierStatus --field id,name,filePath",
+            "content_hash": "2b618582afea604fd93e03e28aa659a556a5c7812f8ef30305b188b49ce89696"
+          },
+          "command": "aos query Class --where name=ClientIdentifierStatus --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": false,
+          "cache_file": "/tmp/aos-REQ-001-d8-2b618582afea.json",
+          "raw_count": 1,
+          "nodes": [
+            {
+              "id": "cls:org.apache.fineract.portfolio.client.domain.ClientIdentifierStatus",
+              "name": "ClientIdentifierStatus",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/portfolio/client/domain/ClientIdentifierStatus.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d8-dateutils",
+          "dim": "d8",
+          "cache_key": {
+            "dimension": "d8",
+            "query": "query Class --where name=DateUtils --field id,name,filePath",
+            "content_hash": "bb476dd6ce910d084560560ccaf46b382e19329a2149fde1e156ed8fb25f5337"
+          },
+          "command": "aos query Class --where name=DateUtils --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": false,
+          "cache_file": "/tmp/aos-REQ-001-d8-bb476dd6ce91.json",
+          "raw_count": 1,
+          "nodes": [
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.service.DateUtils",
+              "name": "DateUtils",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/service/DateUtils.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        },
+        {
+          "name": "d8-apierror-resp",
+          "dim": "d8",
+          "cache_key": {
+            "dimension": "d8",
+            "query": "query Class --where name~=ApiGlobalErrorResponse --field id,name,filePath",
+            "content_hash": "05947cadd2333fa986b86b75f0b544c9d6c534686d19b2d8fff5e48d9ba88c3a"
+          },
+          "command": "aos query Class --where name~=ApiGlobalErrorResponse --field id,name,filePath --snapshot 2586b612-f8b5-4458-912b-48f0bfae88be",
+          "snapshot": "2586b612-f8b5-4458-912b-48f0bfae88be",
+          "cache_hit": false,
+          "cache_file": "/tmp/aos-REQ-001-d8-05947cadd233.json",
+          "raw_count": 1,
+          "nodes": [
+            {
+              "id": "cls:org.apache.fineract.infrastructure.core.data.ApiGlobalErrorResponse",
+              "name": "ApiGlobalErrorResponse",
+              "filePath": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/data/ApiGlobalErrorResponse.java"
+            }
+          ],
+          "nodes_capped": false,
+          "empty": false,
+          "error": null
+        }
+      ]
+    }
+  },
+  "checklist": {
+    "CK-01": {
+      "dimensions": [
+        "D1",
+        "D8"
+      ],
+      "evidence_jobs": [
+        "d1-calledby-deposit",
+        "d1-calledby-forcewithdrawal",
+        "d1-calledby-glimrepay",
+        "d1-calledby-gsimdeposit",
+        "d1-calledby-loanbulkrepay",
+        "d1-calledby-loanchargerefund",
+        "d1-calledby-loanrepay",
+        "d1-calledby-loanrepay-chargerefund",
+        "d1-calledby-transfercreate",
+        "d1-calledby-transferfunds",
+        "d1-calledby-withdrawal",
+        "d1-methods-loan",
+        "d1-methods-savings",
+        "d1-methods-transfer",
+        "d8-apierror-resp",
+        "d8-businessdate",
+        "d8-clientstatus",
+        "d8-dateutils"
+      ],
+      "status": "filled"
+    },
+    "CK-02": {
+      "dimensions": [
+        "D2"
+      ],
+      "evidence_jobs": [
+        "d2-class-clientid",
+        "d2-entity-by-table",
+        "d2-fkref-clientid",
+        "d2-repo-clientid",
+        "d2-table-clientid"
+      ],
+      "status": "filled"
+    },
+    "CK-03": {
+      "dimensions": [
+        "D4"
+      ],
+      "evidence_jobs": [
+        "d4-dependsOn-clientdomain",
+        "d4-dependsOn-providersavings",
+        "d4-pkg-clientdomain",
+        "d4-pkg-provider-savings",
+        "d4-repo-spi"
+      ],
+      "status": "filled"
+    },
+    "CK-04": {
+      "dimensions": [
+        "D1"
+      ],
+      "evidence_jobs": [
+        "d1-calledby-deposit",
+        "d1-calledby-forcewithdrawal",
+        "d1-calledby-glimrepay",
+        "d1-calledby-gsimdeposit",
+        "d1-calledby-loanbulkrepay",
+        "d1-calledby-loanchargerefund",
+        "d1-calledby-loanrepay",
+        "d1-calledby-loanrepay-chargerefund",
+        "d1-calledby-transfercreate",
+        "d1-calledby-transferfunds",
+        "d1-calledby-withdrawal",
+        "d1-methods-loan",
+        "d1-methods-savings",
+        "d1-methods-transfer"
+      ],
+      "status": "filled"
+    },
+    "CK-05": {
+      "dimensions": [
+        "D6",
+        "D8"
+      ],
+      "evidence_jobs": [
+        "d6-config-count",
+        "d6-query-autoconfig",
+        "d6-query-configprops",
+        "d6-query-fineractprops",
+        "d8-apierror-resp",
+        "d8-businessdate",
+        "d8-clientstatus",
+        "d8-dateutils"
+      ],
+      "status": "filled"
+    },
+    "CK-06": {
+      "dimensions": [
+        "D6"
+      ],
+      "evidence_jobs": [
+        "d6-config-count",
+        "d6-query-autoconfig",
+        "d6-query-configprops",
+        "d6-query-fineractprops"
+      ],
+      "status": "filled"
+    },
+    "CK-07": {
+      "dimensions": [
+        "D5"
+      ],
+      "evidence_jobs": [
+        "d5-calledby-glimrepay",
+        "d5-calledby-gsimdeposit",
+        "d5-calledby-loanbulkrepay",
+        "d5-calledby-transfercreate",
+        "d5-calledby-transferfunds",
+        "d5-query-batch",
+        "d5-query-collectionsheet"
+      ],
+      "status": "filled"
+    },
+    "CK-08": {
+      "dimensions": [
+        "D3"
+      ],
+      "evidence_jobs": [
+        "d3-apierror-gateway",
+        "d3-envelope",
+        "d3-exception-domainrule",
+        "d3-mappers"
+      ],
+      "status": "filled"
+    },
+    "CK-09": {
+      "dimensions": [
+        "D7",
+        "D8"
+      ],
+      "evidence_jobs": [
+        "d7-clientidentifier-test",
+        "d7-loan-write-test",
+        "d7-savings-write-test",
+        "d7-transfer-test",
+        "d8-apierror-resp",
+        "d8-businessdate",
+        "d8-clientstatus",
+        "d8-dateutils"
+      ],
+      "status": "filled"
+    },
+    "CK-10": {
+      "dimensions": [
+        "D7",
+        "D8"
+      ],
+      "evidence_jobs": [
+        "d7-clientidentifier-test",
+        "d7-loan-write-test",
+        "d7-savings-write-test",
+        "d7-transfer-test",
+        "d8-apierror-resp",
+        "d8-businessdate",
+        "d8-clientstatus",
+        "d8-dateutils"
+      ],
+      "status": "filled"
+    },
+    "CK-11": {
+      "dimensions": [
+        "D7"
+      ],
+      "evidence_jobs": [
+        "d7-clientidentifier-test",
+        "d7-loan-write-test",
+        "d7-savings-write-test",
+        "d7-transfer-test"
+      ],
+      "status": "filled"
+    },
+    "CK-12": {
+      "dimensions": [
+        "D5"
+      ],
+      "evidence_jobs": [
+        "d5-calledby-glimrepay",
+        "d5-calledby-gsimdeposit",
+        "d5-calledby-loanbulkrepay",
+        "d5-calledby-transfercreate",
+        "d5-calledby-transferfunds",
+        "d5-query-batch",
+        "d5-query-collectionsheet"
+      ],
+      "status": "filled"
+    },
+    "CK-13": {
+      "dimensions": [
+        "D2",
+        "D8"
+      ],
+      "evidence_jobs": [
+        "d2-class-clientid",
+        "d2-entity-by-table",
+        "d2-fkref-clientid",
+        "d2-repo-clientid",
+        "d2-table-clientid",
+        "d8-apierror-resp",
+        "d8-businessdate",
+        "d8-clientstatus",
+        "d8-dateutils"
+      ],
+      "status": "filled"
+    },
+    "CK-14": {
+      "dimensions": [
+        "D1",
+        "D2"
+      ],
+      "evidence_jobs": [
+        "d1-calledby-deposit",
+        "d1-calledby-forcewithdrawal",
+        "d1-calledby-glimrepay",
+        "d1-calledby-gsimdeposit",
+        "d1-calledby-loanbulkrepay",
+        "d1-calledby-loanchargerefund",
+        "d1-calledby-loanrepay",
+        "d1-calledby-loanrepay-chargerefund",
+        "d1-calledby-transfercreate",
+        "d1-calledby-transferfunds",
+        "d1-calledby-withdrawal",
+        "d1-methods-loan",
+        "d1-methods-savings",
+        "d1-methods-transfer",
+        "d2-class-clientid",
+        "d2-entity-by-table",
+        "d2-fkref-clientid",
+        "d2-repo-clientid",
+        "d2-table-clientid"
+      ],
+      "status": "filled"
+    },
+    "CK-15": {
+      "dimensions": [
+        "D5"
+      ],
+      "evidence_jobs": [
+        "d5-calledby-glimrepay",
+        "d5-calledby-gsimdeposit",
+        "d5-calledby-loanbulkrepay",
+        "d5-calledby-transfercreate",
+        "d5-calledby-transferfunds",
+        "d5-query-batch",
+        "d5-query-collectionsheet"
+      ],
+      "status": "filled"
+    },
+    "CK-16": {
+      "dimensions": [
+        "D1",
+        "D5"
+      ],
+      "evidence_jobs": [
+        "d1-calledby-deposit",
+        "d1-calledby-forcewithdrawal",
+        "d1-calledby-glimrepay",
+        "d1-calledby-gsimdeposit",
+        "d1-calledby-loanbulkrepay",
+        "d1-calledby-loanchargerefund",
+        "d1-calledby-loanrepay",
+        "d1-calledby-loanrepay-chargerefund",
+        "d1-calledby-transfercreate",
+        "d1-calledby-transferfunds",
+        "d1-calledby-withdrawal",
+        "d1-methods-loan",
+        "d1-methods-savings",
+        "d1-methods-transfer",
+        "d5-calledby-glimrepay",
+        "d5-calledby-gsimdeposit",
+        "d5-calledby-loanbulkrepay",
+        "d5-calledby-transfercreate",
+        "d5-calledby-transferfunds",
+        "d5-query-batch",
+        "d5-query-collectionsheet"
+      ],
+      "status": "filled"
+    }
+  },
+  "matrix": {
+    "D1": {
+      "_note": "no --change-points given; per-CP cells not seeded",
+      "_evidence_jobs": [
+        "d1-calledby-deposit",
+        "d1-calledby-withdrawal",
+        "d1-calledby-forcewithdrawal",
+        "d1-calledby-loanrepay-chargerefund",
+        "d1-calledby-loanrepay",
+        "d1-calledby-gsimdeposit",
+        "d1-calledby-glimrepay",
+        "d1-calledby-loanbulkrepay",
+        "d1-calledby-loanchargerefund",
+        "d1-methods-savings",
+        "d1-methods-loan",
+        "d1-methods-transfer",
+        "d1-calledby-transferfunds",
+        "d1-calledby-transfercreate"
+      ]
+    },
+    "D2": {
+      "_note": "no --change-points given; per-CP cells not seeded",
+      "_evidence_jobs": [
+        "d2-class-clientid",
+        "d2-table-clientid",
+        "d2-repo-clientid",
+        "d2-entity-by-table",
+        "d2-fkref-clientid"
+      ]
+    },
+    "D3": {
+      "_note": "no --change-points given; per-CP cells not seeded",
+      "_evidence_jobs": [
+        "d3-mappers",
+        "d3-envelope",
+        "d3-exception-domainrule",
+        "d3-apierror-gateway"
+      ]
+    },
+    "D4": {
+      "_note": "no --change-points given; per-CP cells not seeded",
+      "_evidence_jobs": [
+        "d4-repo-spi",
+        "d4-pkg-clientdomain",
+        "d4-dependsOn-clientdomain",
+        "d4-pkg-provider-savings",
+        "d4-dependsOn-providersavings"
+      ]
+    },
+    "D5": {
+      "_note": "no --change-points given; per-CP cells not seeded",
+      "_evidence_jobs": [
+        "d5-calledby-transferfunds",
+        "d5-calledby-transfercreate",
+        "d5-calledby-gsimdeposit",
+        "d5-calledby-loanbulkrepay",
+        "d5-calledby-glimrepay",
+        "d5-query-batch",
+        "d5-query-collectionsheet"
+      ]
+    },
+    "D6": {
+      "_note": "no --change-points given; per-CP cells not seeded",
+      "_evidence_jobs": [
+        "d6-config-count",
+        "d6-query-fineractprops",
+        "d6-query-autoconfig",
+        "d6-query-configprops"
+      ]
+    },
+    "D7": {
+      "_note": "no --change-points given; per-CP cells not seeded",
+      "_evidence_jobs": [
+        "d7-savings-write-test",
+        "d7-loan-write-test",
+        "d7-transfer-test",
+        "d7-clientidentifier-test"
+      ]
+    },
+    "D8": {
+      "_note": "no --change-points given; per-CP cells not seeded",
+      "_evidence_jobs": [
+        "d8-businessdate",
+        "d8-clientstatus",
+        "d8-dateutils",
+        "d8-apierror-resp"
+      ]
+    }
+  },
+  "source_evidence": {
+    "source_root": "/tmp/fineract-clean",
+    "gateway_root": "/tmp/abnk-clean",
+    "source_reads": {
+      "evaluator_date_source": {
+        "claim": "Business date comes from tenant context, not LocalDate.now()",
+        "file": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/service/DateUtils.java",
+        "lines": "238-240",
+        "snippet": "public static LocalDate getBusinessLocalDate() { return ThreadLocalContextUtil.getBusinessDate(); }"
+      },
+      "client_identifier_entity": {
+        "claim": "expiry_date/status/active columns exist on JPA entity; class exposes only documentKey()/documentTypeId(), no public expiryDate/status getters -> read-only projection required",
+        "file": "fineract-core/src/main/java/org/apache/fineract/portfolio/client/domain/ClientIdentifier.java",
+        "lines": "56-64 (fields), 156-162 (only accessors)",
+        "fields": {
+          "status": "Integer @Column(name=status) line 56",
+          "issuance_date": "line 59",
+          "expiry_date": "line 62",
+          "active": "Integer @Column(name=active) line 65"
+        },
+        "accessors_present": [
+          "documentKey()",
+          "documentTypeId()"
+        ],
+        "accessors_absent": [
+          "getExpiryDate()",
+          "getStatus()",
+          "getActive()"
+        ]
+      },
+      "client_identifier_repository": {
+        "claim": "Only generic JpaRepository + JpaSpecificationExecutor; a projection query must be added",
+        "file": "fineract-core/src/main/java/org/apache/fineract/portfolio/client/domain/ClientIdentifierRepository.java",
+        "line": 22
+      },
+      "active_status_source": {
+        "claim": "status code 200 is authoritative ACTIVE",
+        "file": "fineract-core/src/main/java/org/apache/fineract/portfolio/client/domain/ClientIdentifierStatus.java",
+        "lines": "27-29, 40-42",
+        "snippet": "INACTIVE(100), ACTIVE(200), INVALID(0); isActive() compares value==200"
+      },
+      "domain_rule_mapper": {
+        "claim": "Generic domain-rule mapper returns 403 but hard-codes top-level code validation.msg.domain.rule.violation, so a dedicated exception+mapper is needed for error.msg.client.credential.expired",
+        "file": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/exceptionmapper/PlatformDomainRuleExceptionMapper.java",
+        "lines": "40-49 (returns Status.FORBIDDEN with domainRuleViolation)",
+        "envelope": "fineract-core/src/main/java/org/apache/fineract/infrastructure/core/data/ApiGlobalErrorResponse.java:134-140",
+        "envelope_snippet": "domainRuleViolation() -> create(SC_FORBIDDEN, \"validation.msg.domain.rule.violation\", ...)"
+      },
+      "module_dependency_edges": {
+        "claim": "fineract-provider depends on fineract-core; fineract-core has no dependency on fineract-provider -> port/evaluator/projection may live in fineract-core without a cycle",
+        "edges": [
+          "fineract-provider/build.gradle:141 -> implementation project(':fineract-core')",
+          "fineract-provider/dependencies.gradle:48 -> implementation(project(path: ':custom:abnk:localization:starter')) (pre-existing fork wiring; no NEW edge needed)",
+          "fineract-core/build.gradle -> no project(':fineract-provider') dependency (0 matches for fineract-provider in fineract-core/build.gradle|dependencies.gradle)"
+        ]
+      },
+      "autoconfig_precedent": {
+        "claim": "Existing ABNK auto-configuration registered via AutoConfiguration.imports and gated by @ConditionalOnProperty; new config should follow this precedent",
+        "file": "custom/abnk/localization/starter/src/main/java/com/abnk/fineract/localization/starter/AbnkLocalizationAutoConfiguration.java",
+        "lines": "24-30",
+        "registration": "custom/abnk/localization/starter/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports:1",
+        "snippet": "@AutoConfiguration @ConditionalOnProperty(\"abnk.localization.enabled\")"
+      },
+      "build_quality_gates": {
+        "claim": "Checkstyle and SpotBugs are DEAD only for :custom:acme:; custom/abnk and fineract-core must pass them. Spotless enforces Apache license headers; RAT runs.",
+        "checkstyle_exemption": "build.gradle:600-605 (if project.path.startsWith(':custom:acme:')) ",
+        "spotbugs_exemption": "build.gradle:825-830 (if project.path.startsWith(':custom:acme:'))",
+        "spotless_license_header": "build.gradle:568 licenseHeader(...); build.gradle:224 RAT plugin",
+        "obligation": "new/changed .java files need Apache header; pass checkstyle+spotbugs+spotless+errorprone (enabled on build/check)"
+      },
+      "transaction_boundaries": {
+        "claim": "All guarded methods are @Transactional, so a thrown block rolls back any earlier PaymentDetail insert -> no partial business rows",
+        "lines": {
+          "deposit": "SavingsAccountWritePlatformServiceJpaRepositoryImpl.java:279",
+          "withdrawal": "SavingsAccountWritePlatformServiceJpaRepositoryImpl.java:352",
+          "forceWithdrawal": "SavingsAccountWritePlatformServiceJpaRepositoryImpl.java:417",
+          "makeLoanRepaymentWithChargeRefundChargeType": "LoanWritePlatformServiceJpaRepositoryImpl.java:1119",
+          "create": "AccountTransfersWritePlatformServiceImpl.java:100",
+          "transferFunds": "AccountTransfersWritePlatformServiceImpl.java:284"
+        }
+      },
+      "guard_anchor_lines": {
+        "deposit": {
+          "assemble": 289,
+          "checkClientOrGroupActive": 295,
+          "first_write_paymentdetail": 307,
+          "first_domain_write": 310,
+          "save": 313
+        },
+        "withdrawal": {
+          "first_write_paymentdetail": 368,
+          "assemble": 372,
+          "checkClientOrGroupActive": 377,
+          "first_domain_write": 388,
+          "save": 391
+        },
+        "forceWithdrawal": {
+          "first_write_paymentdetail": 433,
+          "assemble": 437,
+          "first_domain_write": "handleWithdrawal ~448"
+        },
+        "makeLoanRepayment": {
+          "delegate": 982,
+          "impl": 1121,
+          "assemble": 1145,
+          "first_write_paymentdetail": 1146,
+          "first_domain_write": 1151
+        },
+        "create": {
+          "first_write_paymentdetail": 120,
+          "savings_to_savings_assemble_from": 132,
+          "savings_to_savings_withdrawal": 137,
+          "savings_to_savings_deposit": 143,
+          "savings_to_loan_assemble_from": 159,
+          "savings_to_loan_withdrawal": 164
+        }
+      },
+      "client_id_sources": {
+        "SavingsAccount.clientId()": "fineract-savings/src/main/java/org/apache/fineract/portfolio/savings/domain/SavingsAccount.java:1965",
+        "Loan.getClientId()": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/domain/Loan.java:1128",
+        "group_fail_open": "checkClientOrGroupActive allows null client (group-owned) at SavingsAccountWritePlatformServiceJpaRepositoryImpl.java:997-1010 and LoanWritePlatformServiceJpaRepositoryImpl.java:2170-2178"
+      },
+      "existing_tests": {
+        "SavingsAccountWritePlatformServiceJpaRepositoryImplTest": "fineract-provider/src/test/java/org/apache/fineract/portfolio/savings/service/SavingsAccountWritePlatformServiceJpaRepositoryImplTest.java (tests validateTransactionsForTransfer/holdAmount/releaseAmount/postInterest; NO deposit/withdrawal credential-guard assertions)",
+        "LoanWritePlatformServiceJpaRepositoryImplTest": "fineract-provider/src/test/java/org/apache/fineract/portfolio/loanaccount/service/LoanWritePlatformServiceJpaRepositoryImplTest.java (chargeOff/disburseLoan tests; NO repayment credential-guard assertions)",
+        "SavingsAccountTransfersServiceImplTest": "fineract-provider/src/test/java/org/apache/fineract/portfolio/account/service/SavingsAccountTransfersServiceImplTest.java",
+        "gap": "No existing test exercises a blocked expired-document write or the 403 error code; new tests required (AC-01..08)"
+      },
+      "command_entry_points": {
+        "deposit_handler": "fineract-provider/src/main/java/org/apache/fineract/portfolio/savings/handler/DepositSavingsAccountCommandHandler.java:40 @CommandType(SAVINGSACCOUNT,DEPOSIT)",
+        "withdrawal_handler": "fineract-provider/src/main/java/org/apache/fineract/portfolio/savings/handler/WithdrawSavingsAccountCommandHandler.java:40",
+        "forcewithdrawal_handler": "fineract-provider/src/main/java/org/apache/fineract/portfolio/savings/handler/ForceWithdrawalSavingsAccountCommandHandler.java:40",
+        "gsim_deposit_handler": "fineract-provider/src/main/java/org/apache/fineract/portfolio/savings/handler/GSIMDepositCommandHandler.java:41",
+        "loan_repayment_handler": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/handler/LoanRepaymentCommandHandler.java:47 (REPAYMENT,isRecoveryRepayment=false)",
+        "loan_recovery_handler": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/handler/LoanRecoveryPaymentCommandHandler.java:40 (isRecoveryRepayment=true -> D4 exempt)",
+        "loan_goodwill_handler": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/handler/LoanGoodwillCreditCommandHandler.java:47 (GOODWILL_CREDIT -> D4 exempt)",
+        "loan_downpayment_handler": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/handler/LoanDownPaymentCommandHandler.java:45 (DOWN_PAYMENT -> D4 exempt)",
+        "glim_bulk_repay_handler": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/handler/GLIMBulkRepaymentCommandHandler.java:42 -> makeGLIMLoanRepayment -> makeLoanRepayment(REPAYMENT,false)",
+        "collection_sheet_bulk_repay": "fineract-provider/src/main/java/org/apache/fineract/portfolio/collectionsheet/service/CollectionSheetWritePlatformServiceJpaRepositoryImpl.java:131 -> makeLoanBulkRepayment (calls loanAccountDomainService.makeRepayment directly, NOT the guarded method)",
+        "charge_refund": "fineract-provider/src/main/java/org/apache/fineract/portfolio/loanaccount/service/LoanChargeWritePlatformServiceImpl.java:332-340 (sets chargeRefundChargeType F/P -> D4 exempt)",
+        "transfer_handler": "fineract-provider/src/main/java/org/apache/fineract/portfolio/account/handler/CreateAccountTransferCommandHandler.java:41",
+        "transfer_api_resource": "fineract-provider/src/main/java/org/apache/fineract/portfolio/account/api/AccountTransfersApiResource.java:85-93 (@POST /v1/accounttransfers -> createAccountTransfer command)",
+        "batch_resource": "fineract-core/src/main/java/org/apache/fineract/batch/api/BatchApiResource.java:74-88 (@POST batch dispatches command wrappers -> D6 exempt via origin carrier)"
+      },
+      "gateway_interface": {
+        "customer_transfer_composition": "channels/gateway/src/main/java/ai/amazingbank/gateway/transfer/TransferService.java:146-164 composes transfer as Fineract savings withdrawal then deposit (so gateway transfer is blocked by CP-02/CP-03 at the first leg, not CP-05)",
+        "fd_funding_withdrawal": "channels/gateway/src/main/java/ai/amazingbank/gateway/customer/SavingsController.java:138-148 withdrawFromSource: any non-OK Fineract response -> IllegalStateException -> CustomerChannelAdvice -> 502 (would violate AC-08.1 4xx-only for the FD-funding path unless gateway passes through 4xx)",
+        "error_shaping": "channels/gateway/src/main/java/ai/amazingbank/gateway/customer/LoanController.java:252-261 downstreamMessage() extracts defaultUserMessage (no document PII if message is generic); gateway ApiError shape channels/gateway/src/main/java/ai/amazingbank/gateway/customer/MeController.java:25",
+        "transfer_error_mapping": "channels/gateway/src/main/java/ai/amazingbank/gateway/transfer/TransferService.java:148-156 maps Fineract non-5xx (e.g. 403) to gateway 400 with downstreamMessage (4xx OK, but machine code flattened)"
+      }
+    }
+  },
+  "gaps": []
+}

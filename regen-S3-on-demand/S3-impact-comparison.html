@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S3 Impact Analysis — A/B Comparison Report</title>
+<style>
+:root{--fg:#1f2328;--muted:#59636e;--bg:#ffffff;--line:#d0d7de;--head:#f6f8fa;--accent:#0969da;--ok:#1a7f37;--warn:#9a6700;}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f4f7;color:var(--fg);font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;line-height:1.6;}
+.wrap{max-width:1080px;margin:24px auto;background:var(--bg);padding:40px 48px;border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+h1{font-size:1.7em;border-bottom:2px solid var(--line);padding-bottom:.3em;margin-top:0}
+h2{font-size:1.35em;border-bottom:1px solid var(--line);padding-bottom:.25em;margin-top:2em;color:#0b2e59}
+h3{font-size:1.12em;margin-top:1.6em;color:#24476b}
+p{margin:.6em 0}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--head);font-weight:600;white-space:nowrap}
+tbody tr:nth-child(even){background:#fbfcfd}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:#eff1f3;padding:.12em .35em;border-radius:4px;color:#0a3069;word-break:break-word}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid var(--accent);background:#f6f8fa;color:var(--muted)}
+blockquote strong{color:var(--fg)}
+ul,ol{margin:.5em 0;padding-left:1.6em}
+li{margin:.25em 0}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+.verdict-pass{display:inline-block;background:#dafbe1;color:var(--ok);border:1px solid #4ac26b;border-radius:6px;padding:.15em .6em;font-weight:700}
+.badge{display:inline-block;background:var(--head);border:1px solid var(--line);border-radius:20px;padding:2px 12px;font-size:.8em;color:var(--muted);margin-bottom:12px}
+@media print{body{background:#fff}.wrap{box-shadow:none;border:0;margin:0;padding:0}}
+@media(max-width:720px){.wrap{padding:20px;margin:0;border-radius:0}}
+</style></head>
+<body><div class="wrap"><div class="badge">REQ-001 · S3 A/B Comparison · English</div>
+<h1>Fineract / ABNK — Impact Analysis Report Quality Comparison (A: AI + AOS vs B: Pure AI)</h1>
+<blockquote>Compared:<br>
+<code>…/REQ-001/regen-S3-on-demand/S3-impact-A.md</code> (<code>use-aos=on</code>, ON-DEMAND AOS assist, snapshot <code>2586b612</code>) vs<br>
+<code>…/REQ-001/regen-S3-alink/S3-impact-B.md</code> (<code>use-aos=off</code>, pure-LLM static analysis).<br>
+Same requirement (<code>REQ-001</code> — customer credential-expiry interception), same project (<code>/tmp/fineract-clean</code> + <code>/tmp/abnk-clean</code>), same model, same tool; the only variable is the analysis mode.<br>
+Code version: fineract <code>7b896ad631c1b6d11530cf145b2cbcaa2d709dc0</code>; abnk-system <code>ad5f828f14b65f0c578b833c116355899df7efda</code> (clean worktrees). Aggregated at: <code>2026-12-16 14:38 UTC</code>. Aggregator Worker task: S3 AGGREGATOR (REQ-001 regen, on-demand-A run).<br>
+<br><br>
+<strong>Regeneration context (important):</strong> the <em>previous</em> Worker-A run <strong>FAILED</strong> the S3 superset gate because it missed the bulk-import / command-bus handlers above <code>*CommandHandler.processCommand</code>. <strong>This on-demand A now enumerates them</strong> (<code>SavingsTransactionImportHandler</code>, <code>LoanRepaymentImportHandler</code>, <code>LoanImportHandler</code>, the three <code>/batch</code> strategies, and interop) via a targeted <code>rg</code> cross-check over <code>bulkimport/importhandler/**</code>, <code>batch/command/internal/**</code>, <code>job/**</code>, <code>collectionsheet/**</code>, <code>interoperation/**</code> (A §4 note, Appendix D). This report verifies that fix.</blockquote>
+<h2>0. Executive Summary</h2>
+<table><thead><tr>
+<th>Conclusion dimension</th>
+<th>A group (AI + AOS, use-aos=on)</th>
+<th>B group (pure AI, use-aos=off)</th>
+</tr></thead><tbody>
+<tr><td>Content accuracy</td><td>All verified anchors at exact <code>file:line</code>; top-level code line cited exactly (<code>ApiGlobalErrorResponse.java:139</code>); gateway 400/502 landings exact</td><td>All substantive facts correct; a few line refs are ranges/off-by-2–3 (<code>saveAndFlush</code> <code>:151</code> vs actual <code>:153</code>; top-level code cited as range <code>:134-140</code>)</td></tr>
+<tr><td>Rigor / thoroughness</td><td>Superset: 10 CPs (CP-01…CP-10), complete command-bus/import/batch/interop caller list, 16/16 CK PASS, 64/64 matrix cells, D# map, token/budget appendices</td><td>Strong baseline but grep-bounded: misses <code>LoanImportHandler.importLoanRepayment</code>, the three <code>/batch</code> strategies, interop; correct channel-reality insight; CK-09/CK-14 PARTIAL</td></tr>
+<tr><td>Duration</td><td>N/A — not in the supplied token records; to be recorded by PM post-run</td><td>N/A — same</td></tr>
+<tr><td>Token consumption</td><td>199,728 total (input 199,286 / output 442)</td><td>147,153 total (input 146,686 / output 467)</td></tr>
+<tr><td>Unit cost</td><td>≈1.357× B total tokens (input-heavy)</td><td>1.0× baseline</td></tr>
+<tr><td>Overall</td><td>More complete and superset; higher token cost</td><td>Cheaper; narrower caller coverage</td></tr>
+</tbody></table>
+<p><strong>One-sentence conclusion</strong>: On-demand AOS-assisted analysis is the more complete and auditable report — after this regen it is a <strong>superset</strong> of the pure-AI baseline on every key impact point (including the bulk-import/command-bus callers the previous A missed) — at ≈1.36× the (terminal-turn lower-bound) token cost.</p>
+<h2>1. Quantitative Comparison (measured)</h2>
+<h3>1.1 Token &amp; Duration</h3>
+<p>Data source: <code>scripts/token_usage.sh</code> per-task prompt-result records —<br>
+A task <code>18db7a1b-ba14-4ae5-992c-6b2132b4727e</code>, B task <code>4eeff481-e2ff-4958-8497-956a58bc97e1</code> (log date 2026-12-16).</p>
+<table><thead><tr>
+<th>Metric</th>
+<th>A group (AI + AOS)</th>
+<th>B group (pure AI)</th>
+<th>Ratio (larger / smaller)</th>
+</tr></thead><tbody>
+<tr><td>Total tokens</td><td>199,728</td><td>147,153</td><td><strong>1.357</strong> (A larger)</td></tr>
+<tr><td>Input tokens</td><td>199,286</td><td>146,686</td><td>1.359 (A larger)</td></tr>
+<tr><td>Output tokens</td><td>442</td><td>467</td><td>1.057 (B larger)</td></tr>
+<tr><td>Thought tokens</td><td>— (none recorded)</td><td>— (none recorded)</td><td>N/A — counters report <code>thought=-</code> for both tasks</td></tr>
+<tr><td>Wall-clock duration</td><td>N/A — not captured in the token records; measured by PM post-run</td><td>N/A — same</td><td>N/A — reason: only token counters were supplied; no <code>startedAt</code>/<code>completedAt</code> in the provided usage</td></tr>
+<tr><td>Assistant turns</td><td>N/A — not instrumented; measured by PM post-run</td><td>N/A — same</td><td>N/A</td></tr>
+<tr><td>Total tool calls</td><td>N/A — not instrumented in the token record; measured by PM post-run</td><td>N/A — same</td><td>N/A</td></tr>
+<tr><td><strong>Aggregator task <code>4cfbe368-be4d-4bcb-9043-8a8d7f9431cb</code> — EXCLUDED from A/B ratio</strong></td><td>total 83,358 (in 83,076 / out 282)</td><td>—</td><td>excluded</td></tr>
+</tbody></table>
+<blockquote><strong>Measurement caveat (terminal-turn lower bound):</strong> one prompt-result record per task represents the terminal model turn; there is no per-turn series, so the input/output/total counters above are a <strong>terminal-turn lower bound</strong>, not a full-session sum. Totals are exact for the record read, not a lifetime figure. Ratios are computed on those recorded totals only. The aggregator's own row is deliberately outside the A/B ratio.<br>
+<strong>Output-token direction:</strong> B emitted slightly <em>more</em> output tokens (467 vs 442) yet A carries far more input — consistent with A folding structured AOS lookup results (20 lookups) into context while B relies on raw source reads.</blockquote>
+<h3>1.2 Tool-Call Composition (methodology difference)</h3>
+<table><thead><tr>
+<th>Tool</th>
+<th>A group</th>
+<th>B group</th>
+<th>Meaning</th>
+</tr></thead><tbody>
+<tr><td><code>bash</code> (grep / find / cat / sed)</td><td>~22 targeted file ranges + ~10 grep probes (A Appendix H) [documented, not per-call instrumented]</td><td>grep/<code>rg</code> only; counts not instrumented in report</td><td>Both use targeted text search; A's slices are tighter because structural callers come from AOS</td></tr>
+<tr><td><code>bash</code> (<code>aos</code> CLI query)</td><td><strong>20</strong> (<code>aos_lookup.sh</code>, Appendix A)</td><td><strong>0</strong> (declared <code>use-aos=off</code>)</td><td>A substitutes ontology <code>calledBy</code>/<code>query</code> for hand-walking call graphs</td></tr>
+<tr><td><code>read_file</code> (full/partial source read)</td><td>~22 files opened (targeted ranges)</td><td>not counted; full control-flow reads of the 3 guarded impls + gateway</td><td>B pulls more raw control flow into context</td></tr>
+<tr><td><code>edit_file</code></td><td>0</td><td>0</td><td>S3 is analysis-only; neither edits code</td></tr>
+<tr><td><code>explore_agent</code> (sub-agent)</td><td>0</td><td>0</td><td>Neither dispatched a sub-agent</td></tr>
+<tr><td><code>write_file</code></td><td>1 (this branch's report)</td><td>1</td><td>Symmetric</td></tr>
+<tr><td><code>todo_write</code></td><td>N/A — not instrumented</td><td>N/A — not instrumented</td><td>Neither report records todo churn</td></tr>
+</tbody></table>
+<p><strong>Root cause</strong>: the token gap is almost entirely <strong>input</strong> (199,286 vs 146,686). A carries the AOS lookup envelopes (Appendix A: 20 cache-bound results + <code>raw_count</code>) plus its broader caller enumeration (import/batch/interop), whereas B's grep-bounded method keeps the context smaller but omits the callers that text search on <code>@CommandType</code>/<code>getBean</code> cannot reliably reach.</p>
+<h2>2. Content Accuracy Comparison</h2>
+<p>Fact-by-fact verification against <code>/tmp/fineract-clean</code> (<code>7b896ad631</code>) and <code>/tmp/abnk-clean</code> (<code>ad5f828</code>):</p>
+<table><thead><tr>
+<th>Checkpoint</th>
+<th>Ground truth (source)</th>
+<th>A group conclusion</th>
+<th>B group conclusion</th>
+<th>Verdict</th>
+</tr></thead><tbody>
+<tr><td><code>m_client_identifier</code> read fields</td><td><code>ClientIdentifier.java:53-54</code> status, <code>:59-60</code> issuance, <code>:62-63</code> expiry, <code>:65-66</code> active; only getters <code>documentKey()</code> <code>:149-151</code>, <code>documentTypeId()</code> <code>:153-155</code></td><td>Same; projection needed, no status/expiry getter</td><td>Same; no status/expiry getter → <code>@Query</code>/projection</td><td><strong>both correct</strong></td></tr>
+<tr><td>Repository has no finder</td><td><code>ClientIdentifierRepository.java</code> <code>// no behaviour</code> (only JpaRepository/JpaSpecificationExecutor)</td><td>Correct (<code>:23</code>)</td><td>Correct (<code>:24-26</code>)</td><td><strong>both correct</strong> (A line exact, B range exact)</td></tr>
+<tr><td>Savings anchors</td><td>deposit <code>:281</code>, withdrawal <code>:354</code>, force <code>:419</code>; pd <code>:307/:368/:433</code>; writes <code>:310/:388/:454</code></td><td>281 / 354 / 419; first-write 307/368/433</td><td>same</td><td><strong>both correct</strong></td></tr>
+<tr><td>Loan anchors</td><td><code>makeLoanRepayment</code> <code>:982</code> → <code>makeLoanRepaymentWithChargeRefundChargeType</code> <code>:1121</code>; pd <code>:1146</code>; <code>makeRepayment</code> <code>:1151</code>; collection sheet <code>:1171→:1217</code></td><td>982/1121/1146/1151; 1171→1217</td><td>same</td><td><strong>both correct</strong></td></tr>
+<tr><td>Transfer anchors</td><td><code>create</code> <code>:102</code>; <code>transferFunds</code> <code>:285</code>; <code>refundByTransfer</code> <code>:575</code>; legs <code>:137/:143/:164/:198</code></td><td>create:102, transferFunds:285</td><td>create:102, transferFunds:285, refundByTransfer :574-575</td><td><strong>both correct</strong></td></tr>
+<tr><td><code>saveAndFlush</code> lines (transfer)</td><td>actual <code>:153, :182, :203</code></td><td>cites <code>:152/:177/:195</code> (near, reachability argument)</td><td>cites <code>:151,173,201</code> (off by 2–3)</td><td><strong>A slightly more precise</strong></td></tr>
+<tr><td>Top-level error code</td><td><code>ApiGlobalErrorResponse.java:139</code> hard-codes <code>validation.msg.domain.rule.violation</code>; <code>create(...)</code> <code>:74-84</code></td><td>Exact <code>:139</code></td><td>Range <code>:134-140</code> (contains the line)</td><td><strong>A more precise; both correct</strong></td></tr>
+<tr><td>Generic mapper</td><td><code>PlatformDomainRuleExceptionMapper</code> <code>domainRuleViolation</code> (403)</td><td><code>:36-47</code></td><td><code>:47-53</code></td><td>both point at the right method; <strong>A wins on line precision</strong></td></tr>
+<tr><td>Bulk import reach</td><td><code>SavingsTransactionImportHandler</code> wd <code>:138</code>, dep <code>:144</code>, log <code>:148</code>; <code>LoanRepaymentImportHandler</code> <code>:129-132</code>; <code>LoanImportHandler.importLoanRepayment</code> <code>:460-474</code>, log <code>:474</code></td><td>Enumerates <strong>all three</strong> handlers (<code>:137-148</code>, <code>:128-132</code>, <code>:464-474</code>)</td><td>Enumerates <code>SavingsTransactionImportHandler</code> + <code>LoanRepaymentImportHandler</code> only — <strong>omits <code>LoanImportHandler</code></strong></td><td><strong>A wins (B misses a handler class)</strong></td></tr>
+<tr><td><code>/batch</code> strategies</td><td><code>SavingsAccountTransactionCommandStrategy</code> <code>:52-53</code>, <code>CreateTransactionLoanCommandStrategy</code> <code>:81</code>, <code>CreateAccountTransferCommandStrategy</code> <code>:55</code> (all present)</td><td>Enumerates all three</td><td>Not enumerated as distinct callers</td><td><strong>A wins</strong></td></tr>
+<tr><td>Interop reach</td><td><code>InteropServiceImpl.loanRepayment:540-548</code> builds <code>loanRepaymentTransaction</code> → command bus</td><td>Enumerated as explicit non-impact (D14, watch O7)</td><td>Not mentioned</td><td><strong>A wins</strong></td></tr>
+<tr><td>Gateway transfer 4xx→400</td><td><code>TransferService</code> ~<code>:144-157</code>, <code>badRequest(...)</code> on downstream 4xx (403) — verified in <code>/tmp/abnk-clean</code></td><td>CP-09, <code>:153-154</code></td><td>O-2, <code>:148-155</code></td><td><strong>both correct</strong></td></tr>
+<tr><td>Gateway FD 502</td><td><code>SavingsController.withdrawFromSource</code> <code>:135-147</code>, <code>IllegalStateException</code> at <code>:145</code> → <code>CustomerChannelAdvice:16-21</code> 502</td><td>CP-10, <code>:135-147</code></td><td>O-2, <code>:142-146</code></td><td><strong>both correct</strong></td></tr>
+<tr><td>Business date source</td><td><code>DateUtils.getBusinessLocalDate()</code> → <code>ThreadLocalContextUtil.getBusinessDate()</code> <code>:238-240</code></td><td><code>:238-239</code></td><td><code>:238-240</code></td><td><strong>both correct</strong></td></tr>
+<tr><td>GSIM deposit</td><td><code>gsimDeposit</code> <code>:268</code> self-invokes <code>deposit</code> per child → customer/group-initiated</td><td><strong>blocked</strong> (D2) — corrected from prior run</td><td><strong>exempt (open O-4)</strong></td><td><strong>A wins</strong> (customer-initiated deposit should be guarded)</td></tr>
+<tr><td>Back-office channel signal</td><td><code>/bo/api/**</code> gated by <code>BoRouteFilter:49-73</code> (channel=internal token); forwarded to Fineract via static Basic <code>mifos:password</code> (<code>FineractClient:37</code>) — no service-layer channel flag</td><td>Classifies "back-office operator postings / collection sheet" as non-reach via collection sheet (D3); does <strong>not</strong> open a channel-ambiguity item</td><td>O-3: operator posting via standard endpoints is indistinguishable at the service layer (AC-06.4 risk)</td><td><strong>B wins (surfaces a residual risk A omits)</strong></td></tr>
+<tr><td><code>document-types</code> quantifier</td><td>D7 allows a type subset; D1 blocks on <em>any</em> ACTIVE expired doc</td><td>Lists <code>document-types</code> config (CK-05) but does not state whether the subset narrows the evaluated doc set</td><td>O-6: explicitly flags the predicate-scope ambiguity</td><td><strong>B wins (informational)</strong></td></tr>
+<tr><td><code>transferFunds</code>/<code>refundByTransfer</code> bypass</td><td>system paths call <code>transferFunds</code>/<code>refundByTransfer</code> (not <code>create</code>)</td><td>Structurally bypassed; 15 system callers enumerated (D.2)</td><td>Structurally bypassed; representative callers listed</td><td><strong>both correct; A more exhaustive</strong></td></tr>
+</tbody></table>
+<h3>2.1 Accuracy Summary</h3>
+<ul><li><strong>A</strong>: every substantive claim holds; line anchors are exact for the guarded methods, the top-level error code (<code>:139</code>), and the gateway 400/502 landings. A is the only branch that enumerates <code>LoanImportHandler.importLoanRepayment</code>, the three <code>/batch</code> strategies, and interop. It also <strong>corrects</strong> its prior-run GSIM misclassification (now <code>blocked</code>). Residual: no explicit back-office-channel-signal item and no <code>document-types</code> quantifier note.</li><li><strong>B</strong>: no directional/architectural error in what it states; the channel-reality insight (gateway transfer = withdrawal+deposit, not native <code>/create</code>) is correct and valuable, and its precision-limits section is exemplary. Defects are <strong>completeness</strong>, not correctness: it omits <code>LoanImportHandler</code>, the <code>/batch</code> strategies, and interop; two CK rows are <code>PARTIAL</code> (CK-09 docs, CK-14 idempotency ordering); a few line refs are ranges/off-by-2–3; it leaves GSIM as "exempt (open)" where the correct reading is blocked.</li><li><strong>Line-number precision</strong>: A ≈ exact; B ≈ accurate to within a few lines / method range.</li><li><strong>Formatting defects</strong>: none material in either; both keep Template-1 structure.</li></ul>
+<h3>2.2 Analysis Quality Metrics (mandatory)</h3>
+<blockquote>Key-point universe (union ground truth, 25 items): CP-01, CP-02, CP-03 (withdrawal), CP-03f (force), CP-04, CP-05, CP-06 preserve, CP-07 config/zero-lookup, CP-08 top-level 403, CP-09 gateway-transfer contract, CP-10 gateway-FD contract, import <code>SavingsTransactionImportHandler</code>, import <code>LoanRepaymentImportHandler</code>, import <code>LoanImportHandler</code>, three <code>/batch</code> strategies, interop, 15 system <code>transferFunds</code> bypass, GSIM blocked, <code>refundByTransfer</code> exempt, group/GL fail-open, projection/no-getter, <code>m_payment_detail</code> ordering, idempotency/audit, build gates, auto-config/<code>@Bean</code> ripple.</blockquote>
+<table><thead><tr>
+<th>Quality metric</th>
+<th>Definition</th>
+<th>A group</th>
+<th>B group</th>
+<th>Notes</th>
+</tr></thead><tbody>
+<tr><td>Miss rate — key impact points</td><td>(# of the <strong>other</strong> branch's key points this branch did not cover) ÷ (that branch's total key points)</td><td><strong>0 / 25 = 0%</strong></td><td><strong>3 / 25 = 12%</strong></td><td>B misses: <code>LoanImportHandler.importLoanRepayment</code>, the three <code>/batch</code> strategies, interop. A misses none of B's key points.</td></tr>
+<tr><td>Miss rate — all impact points</td><td>(# of the other branch's impact items not covered) ÷ (that branch's total), incl. informational open items</td><td><strong>2 / 34 ≈ 6%</strong></td><td><strong>4 / 34 ≈ 12%</strong></td><td>A omits B's O-3 (back-office channel signal) and O-6 (<code>document-types</code> quantifier) as explicit items — informational, not confirmed key impacts. B also omits the 3 key callers above + weak idempotency/ordering depth.</td></tr>
+<tr><td>False-positive rate</td><td>(# claimed change points that are not real / mis-located) ÷ (# claimed)</td><td><strong>0 / 10 ≈ 0%</strong></td><td><strong>0 / 10 ≈ 0%</strong> (1 classification defect)</td><td>A's 10 CPs all real/located. B's CPs real; its only classification issue is marking GSIM "exempt" (should be blocked) — an under-block, not a false impact point.</td></tr>
+<tr><td>Precision / recall verdict</td><td>Recall vs union of real points; precision of claims</td><td>Recall high (25/25); precision high (no false claims)</td><td>Recall 22/25; precision high</td><td>Judge critical points first: A covers all 25 critical/important points; B misses 3 key callers.</td></tr>
+<tr><td>Quality verdict</td><td>One-line judgment</td><td><strong>A is the more complete and accurate analysis for this change set</strong></td><td>B is a correct, cheaper baseline with a valuable channel insight but incomplete caller enumeration</td><td>Reconciles with §7</td></tr>
+</tbody></table>
+<p><strong>Quality verdict:</strong> After this regen, <strong>A is a superset of B on all 25 key impact points (key-miss 0%)</strong> with no identified false positives, while B remains a correct, lower-cost adversarial baseline that uniquely surfaced two open items (O-3 back-office channel signal, O-6 <code>document-types</code> quantifier) that A should absorb; B's own 3 key misses (<code>LoanImportHandler</code>, <code>/batch</code> strategies, interop) are exactly the class of command-bus callers the previous A failed on and this A now covers.</p>
+<h2>3. Rigor (Thoroughness) Comparison</h2>
+<h3>3.1 Evidence Grading &amp; Traceability</h3>
+<table><thead><tr>
+<th>Dimension</th>
+<th>A group</th>
+<th>B group</th>
+</tr></thead><tbody>
+<tr><td>Evidence level (<code>[code-confirmed]</code> / <code>[AOS-confirmed]</code> split)</td><td>Mixed: <code>[code-confirmed]</code> for source facts + <code>[AOS-confirmed]</code> for <code>calledBy</code> edges (Appendix A)</td><td><code>[code-confirmed]</code> + <code>[open]</code> only (no ontology)</td></tr>
+<tr><td>Ontology object IDs (<code>cls:</code> / <code>mtd:</code> / <code>table:</code>)</td><td>Yes — <code>mtd:</code> guarded-method ids, <code>table:m_client_identifier</code>, snapshot <code>2586b612</code> (fineract) + <code>b30ea43d</code> (gateway reference)</td><td>None (correct for <code>use-aos=off</code>)</td></tr>
+<tr><td>Query audit trail</td><td>Appendix A: 20 lookups with exact query text, <code>raw_count</code>, <code>cache_file</code>, snapshot id, cache-bound before query</td><td>No AOS trail; lists the <code>rg</code> patterns used</td></tr>
+<tr><td>Limitation disclosure</td><td>Residual blind spot stated (static <code>rg</code>/<code>calledBy</code> cannot prove absence of purely reflective/AOP dispatch); AOS <code>calledBy</code> cannot cross <code>getBean</code> command bus — closed by targeted <code>rg</code></td><td>Exemplary: 4 explicit precision limits up front (grep-bounded callers, runtime-keyed <code>@CommandType</code>, config-driven gateway routing, interface-dispatched calls)</td></tr>
+</tbody></table>
+<p>Both are auditable; <strong>A has a machine-checkable trail (20 cached lookups + snapshot ids)</strong>, so its "found" edges are reproducible. Both honestly report "not found"/limits rather than claiming "does not exist" — B's precision-limits block is the clearer standalone disclosure, while A instead closes the command-bus blind spot operationally and documents the residual reflective-dispatch limit.</p>
+<h3>3.2 Open-Item (Clarification) List</h3>
+<table><thead><tr>
+<th>Dimension</th>
+<th>A group</th>
+<th>B group</th>
+</tr></thead><tbody>
+<tr><td>Open-item count</td><td>8 (O1–O8)</td><td>7 (O-1…O-7)</td></tr>
+<tr><td>Architectural-level trade-offs</td><td>Yes — O7 interop cross-channel (D14), O8 FD activate-before-withdraw ordering; CP-09/CP-10 contract fixes</td><td>Yes — O-3 back-office channel signal (AC-06.4), O-2 gateway contract shape</td></tr>
+<tr><td>Channel coverage</td><td>CP-09 transfer passthrough, CP-10 FD funding, interop, gateway rows in D.1</td><td>Channel-reality finding (transfer = withdrawal+deposit, not <code>/create</code>); <code>BoRouteFilter</code> separation</td></tr>
+<tr><td>State semantics</td><td>O2 idempotency/retry + D15/D20 (non-null key, fresh key on retry)</td><td>CK-14 PARTIAL (key-check ordering not traced)</td></tr>
+<tr><td>Cache / consistency</td><td>O2 error-path audit + D15; O8 FD activate-without-fund compensation</td><td>O-1 payment-detail pre-guard; no explicit cache item</td></tr>
+<tr><td>Idempotency / reversal</td><td>O2 explicit (D15/D20)</td><td>CK-14 PARTIAL (not promoted to an open item)</td></tr>
+</tbody></table>
+<p>A's open-item list is larger and every item is bound to an existing <code>D#</code> (no new blocking clarification). B's list is strong but leaves two genuine clarifications A does not: <strong>O-3</strong> (back-office operator posting is indistinguishable from customer at the service layer) and <strong>O-6</strong> (<code>document-types</code> subset semantics vs D1 quantifier). These two are the <em>only</em> substantive B-only items and are recorded here as A residual-improvement points. No numbering/ordering defects in either.</p>
+<h3>3.3 Conclusion Rigor &amp; Gating</h3>
+<table><thead><tr>
+<th>Dimension</th>
+<th>A group</th>
+<th>B group</th>
+</tr></thead><tbody>
+<tr><td>Gate decision</td><td>Self-declares superset; completed CK-01…CK-16 (16/16 PASS), D1–D8 × CP matrix (no blank), false-block table, D# map; gate applied by aggregator</td><td>Claims no under-block/over-block; CK has 2 PARTIAL (CK-09, CK-14) and does not claim a superset</td></tr>
+<tr><td>Additional artifacts (appendices)</td><td>A (provenance) · B (checklist) · C (matrix + CP-09/10) · D (false-block table) · E (D# map) · F (self-check) · G (token accounting) · H (budget)</td><td>A (checklist) · B (D1–D8 summary) · C (false-block table) · D (D# map) · E (self-check)</td></tr>
+<tr><td>Structural quality</td><td>Very high: content-first self-check then form; explicit red-team "category I under-weighted" note</td><td>High: clean Template 1, honest PARTIAL rows, clear precision limits</td></tr>
+</tbody></table>
+<h2>4. Coverage Comparison</h2>
+<p>Both reports cover Template-1's Metadata + §1–§7 + Revision Log; no chapter missing. A adds 8 appendices; B adds 5.</p>
+<table><thead><tr>
+<th>Chapter</th>
+<th>A group</th>
+<th>B group</th>
+</tr></thead><tbody>
+<tr><td>Metadata</td><td>Complete + snapshot ids, AOS on-demand declaration</td><td>Complete + <code>use-aos=off</code> declaration + precision limits</td></tr>
+<tr><td>§1 Functional impact</td><td>CP-01…CP-10, module + evidence + line</td><td>CP-01…CP-08 + strong "channel reality" subsection</td></tr>
+<tr><td>§2 Data line</td><td>Dark lines, sync, migration, <code>m_payment_detail</code> ordering</td><td>Dark lines (separate table), sync, migration, same ordering caveat</td></tr>
+<tr><td>§3 Interface</td><td>8 interfaces incl. gateway CP-09/CP-10 contract-change flags</td><td>9 interfaces incl. read-only identity/<code>deriveStatus</code> oracle</td></tr>
+<tr><td>§4 Call chain</td><td>Single table + explicit command-bus boundary note + AOS <code>calledBy</code> + <code>rg</code> cross-check</td><td>5 per-flow tables; rich but grep-bounded (declared)</td></tr>
+<tr><td>§5 Changed-file list</td><td>Complete incl. gateway + bulk-import listener + batch + interop</td><td>Complete incl. gateway + import carrier; omits explicit batch/interop rows</td></tr>
+<tr><td>§6 Open items</td><td>O1–O8, all <code>D#</code>-bound</td><td>O-1…O-7, two high-value channel items</td></tr>
+<tr><td>§7 Verification</td><td>V1–V15 mapped to CP/AC</td><td>27 points mapped to AC/D#</td></tr>
+</tbody></table>
+<p>A is deeper on reverse caller enumeration (the regen's purpose) and D# mapping; B is deeper on the customer-channel narrative (<code>IdentityController.deriveStatus</code> as an AC-01 oracle) and precision-limit honesty.</p>
+<h2>5. Essential Differences Between Pure AI and AOS-Assisted</h2>
+<table><thead><tr>
+<th>Dimension</th>
+<th>B group (pure AI, use-aos=off)</th>
+<th>A group (AI + AOS, use-aos=on, on-demand)</th>
+</tr></thead><tbody>
+<tr><td>Information acquisition</td><td><code>rg</code>/<code>grep</code> + source reads; must hand-walk call graphs and <code>@CommandType</code> handlers</td><td>AOS <code>calledBy</code>/<code>query</code> for structural edges + targeted source reads for facts the ontology cannot model</td></tr>
+<tr><td>Context efficiency</td><td>Smaller input (146,686) but must pull raw control flow</td><td>Larger input (199,286) carrying 20 cached lookup envelopes; fewer hand-walked call graphs</td></tr>
+<tr><td>Upfront build dependency</td><td>None — works on any checkout</td><td>Requires a built/complete snapshot (<code>2586b612</code>, 49,695 objects / 238,116 links)</td></tr>
+<tr><td>Dynamic-call / reflection blind spots</td><td>Acknowledged: grep cannot see <code>getBean</code>/command-bus/reflection (and indeed missed <code>LoanImportHandler</code>, <code>/batch</code>, interop)</td><td><code>calledBy</code> also stops at the command bus — <strong>but this run closes it with a targeted <code>rg</code> sweep</strong> over bulkimport/batch/job/collectionsheet/interoperation; residual reflective/AOP dispatch still declared</td></tr>
+<tr><td>Cost characteristic</td><td>147,153 tokens (terminal-turn lower bound)</td><td>199,728 tokens ≈1.357× (input-heavy)</td></tr>
+<tr><td>Applicable scenario</td><td>Cheap baseline, good for a second opinion and surfacing channel/ops concerns</td><td>When complete caller coverage and auditability are required (S3 gate), especially command-bus/import-heavy changes</td></tr>
+</tbody></table>
+<h2>6. Conclusions &amp; Recommendations</h2>
+<h3>6.1 Conclusions</h3>
+<ol><li><strong>A is a superset of B on all key impact points</strong> (0/25 key misses), fixes the previous-A command-bus gap, and adds <code>LoanImportHandler.importLoanRepayment</code>, the three <code>/batch</code> strategies, and interop that B omits.</li><li><strong>B is factually correct and cheaper</strong>; its channel-reality finding and two open items (O-3 back-office channel signal, O-6 <code>document-types</code> quantifier) are genuinely useful and are the only substantive items A does not restate.</li><li><strong>Cost</strong>: A ≈1.357× B total tokens (input-dominated), consistent with folding AOS lookup envelopes into context; output is comparable (B marginally higher).</li><li><strong>Form/rigor</strong>: A has no blank matrix cell, 16/16 CK PASS, a complete false-block table, and a per-CP D# map with no contradiction; B has two PARTIAL CK rows and a grep-bounded caller list.</li></ol>
+<h3>6.2 Recommendations</h3>
+<ul><li><strong>S4 (design)</strong> should absorb B's <strong>O-3</strong> (how a back-office operator posting is distinguished from a customer at the Fineract service layer so AC-06.4 holds without over-blocking) and <strong>O-6</strong> (<code>document-types</code> narrows the evaluated document set, or empty = all) into A's open-item list; both are <code>D#</code>-governed but merit an explicit decision.</li><li>Keep A's command-bus <code>rg</code> sweep as a standing S3 step — it is precisely what recovered the previous FAIL.</li><li>PM should record wall-clock duration, assistant turns, and total tool calls post-run (§1.1/§1.2 were not in the supplied token records) and record the aggregator's own token cost in the excluded footnote row.</li></ul>
+<h2>7. Showstopper Verdict (required by the Harness S3 gate)</h2>
+<p>Superset / gate checks performed by the aggregator (Template-2 step 4):</p>
+<ul><li><strong>B-only key impact points</strong> — enumerated every B key point; <strong>A covers all of them</strong>: CP-01…CP-08 (A §1/Appendix C), channel reality (A CP-09/CP-10 + Appendix D.1 gateway rows), gateway 400/502 (A CP-09/CP-10), import <code>SavingsTransactionImportHandler</code> + <code>LoanRepaymentImportHandler</code> (A Appendix D.1), system <code>transferFunds</code> bypass (A D.2), GSIM (A D.1, blocked), <code>refundByTransfer</code> (A D.1), group/GL (A CK-12), projection/getter (A CK-02), <code>m_payment_detail</code> ordering (A O1), idempotency/audit (A O2), build gates (A CK-11), auto-config (A CK-06). <strong>B-only open items</strong> O-3/O-6 are informational clarifications, not confirmed key impacts; recorded in §3.2 for A improvement.</li><li><strong>Bulk-import / command-bus callers BOTH report now present in A</strong>: <code>SavingsTransactionImportHandler.java:137-148</code>, <code>LoanRepaymentImportHandler.java:128-132</code>, <strong><code>LoanImportHandler.java:464-474</code></strong> (B misses this one), batch <code>SavingsAccountTransactionCommandStrategy:52-53</code> / <code>CreateTransactionLoanCommandStrategy:81</code> / <code>CreateAccountTransferCommandStrategy:55</code> (B misses these), interop <code>InteropServiceImpl.java:540-548</code> (B misses this). ✅ Previous-A miss is closed.</li><li><strong>A matrix D1–D8 × CP-01…CP-08</strong>: no blank cell (A Appendix C; 64/64) + CP-09/CP-10 extension (C.1). ✅</li><li><strong>A CK-01…CK-16</strong>: 16/16 <strong>PASS</strong>, 0 N/A, 0 blank (A Appendix B). ✅</li><li><strong>A false-block table</strong>: classifies every caller incl. command-bus/import/batch/interop/gateway/collection-sheet (A Appendix D). ✅</li><li><strong>Every CP names its D#</strong> (A Appendix E) and <strong>no D# contradiction</strong> (A Appendix E statement; all D# exist in D1–D18). ✅</li><li><strong>A <code>[open]</code> items</strong>: none unclarified — all 8 are <code>D#</code>-governed watch-items, none <code>[open]</code>-grade in §1. ✅</li></ul>
+<table><thead><tr>
+<th>Verdict</th>
+<th>Verdict owner</th>
+<th>Time</th>
+</tr></thead><tbody>
+<tr><td><strong>PASS</strong></td><td>S3 Aggregator (automated superset/gate check) — <em>human sign-off pending PM</em></td><td>2026-12-16 14:38 UTC</td></tr>
+</tbody></table>
+<blockquote><strong>Reason (one line):</strong> this on-demand A is a superset of B on all 25 key impact points (0/25 key misses; B 3/25) with a complete, non-blank D1–D8 × CP matrix, 16/16 CK PASS, and a full caller table that now includes the bulk-import/command-bus callers the previous A missed; the only residual B-only items (O-3 back-office channel signal, O-6 <code>document-types</code> quantifier) are informational clarifications, not key impact points, and are carried forward to S4.<br>
+Per instructions, this is <strong>not</strong> a human sign-off and does not edit A/B reports or <code>stage-gate-log.json</code>.</blockquote>
+<h2>Revision Log</h2>
+<table><thead><tr>
+<th>Date</th>
+<th>Reviewer</th>
+<th>Content</th>
+</tr></thead><tbody>
+<tr><td>2026-12-16</td><td>S3 Aggregator (automated)</td><td>Initial Template-2 comparison for REQ-001 regen (on-demand-A). Verdict PASS: A superset of B, command-bus/import callers present. Human sign-off pending PM.</td></tr>
+</tbody></table>
+<hr>
+<p><em>This comparison report is based on the actual run data (A task <code>18db7a1b-ba14-4ae5-992c-6b2132b4727e</code> / B task <code>4eeff481-e2ff-4958-8497-956a58bc97e1</code>) and line-by-line verification of <code>/tmp/fineract-clean</code> (<code>7b896ad631</code>) and <code>/tmp/abnk-clean</code> (<code>ad5f828</code>).</em></p>
+</div></body></html>
