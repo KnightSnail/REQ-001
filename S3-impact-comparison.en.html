@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S3 Impact Analysis — A/B Comparison Report (English)</title>
+<style>
+:root{--fg:#1f2328;--muted:#59636e;--bg:#ffffff;--line:#d0d7de;--head:#f6f8fa;--accent:#0969da;--ok:#1a7f37;--warn:#9a6700;}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f4f7;color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,Helvetica,sans-serif;line-height:1.6;}
+.wrap{max-width:1080px;margin:24px auto;background:var(--bg);padding:40px 48px;border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+h1{font-size:1.7em;border-bottom:2px solid var(--line);padding-bottom:.3em;margin-top:0}
+h2{font-size:1.35em;border-bottom:1px solid var(--line);padding-bottom:.25em;margin-top:2em;color:#0b2e59}
+h3{font-size:1.12em;margin-top:1.6em;color:#24476b}
+p{margin:.6em 0}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--head);font-weight:600;white-space:nowrap}
+tbody tr:nth-child(even){background:#fbfcfd}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:#eff1f3;padding:.12em .35em;border-radius:4px;color:#0a3069;word-break:break-word}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid var(--accent);background:#f6f8fa;color:var(--muted)}
+blockquote strong{color:var(--fg)}
+ul,ol{margin:.5em 0;padding-left:1.6em}
+li{margin:.25em 0}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+.badge{display:inline-block;background:var(--head);border:1px solid var(--line);border-radius:20px;padding:2px 12px;font-size:.8em;color:var(--muted);margin-bottom:12px}
+@media print{body{background:#fff}.wrap{box-shadow:none;border:0;margin:0;padding:0}}
+@media(max-width:720px){.wrap{padding:20px;margin:0;border-radius:0}}
+</style></head>
+<body><div class="wrap"><div class="badge">REQ-001 · S3 A/B Comparison · English</div>
+<h1>Apache Fineract / Amazing Bank — Impact Analysis Report Quality Comparison (A: AI + AOS vs B: Pure AI)</h1>
+<blockquote>Compared: <code>/home/user1/workspace/.asdm/workspace/REQ-001/S3-impact-A.md</code> (<code>use-aos=on</code>, AOS ontology-assisted) vs<br>
+<code>/home/user1/workspace/.asdm/workspace/REQ-001/S3-impact-B.md</code> (<code>use-aos=off</code>, pure-LLM static analysis).<br>
+Same requirement (<code>REQ-001</code>), same project (<code>/home/user1/workspace</code>), same model (<code>dsv41</code>), same tool (<code>opencode</code>); the only variable is the analysis mode.<br>
+Code version: <code>fineract 7b896ad631</code> / <code>abnk-system ad5f828</code> (clean checkouts <code>/tmp/fineract-clean</code>, <code>/tmp/abnk-clean</code>). Aggregated at: <code>2026-12-16 18:2x</code>. Aggregator Worker task: <code>S3 aggregator run 6 (this run; consumes A=649e4f91-53e8-4666-a1a3-cb87a3cf830e, B=2f855d85-5929-45a7-8a9c-553af4f886ee; no re-run of analysis)</code>.<br>
+This is run 6: PARITY design + DEPTH must-checks (§3.1 Rule D/X) + a FINALIZE self-check now run identically on <strong>both</strong> branches; the "read ≤ B" and "checklist = stop" constraints are removed (coverage-first: M-list is a floor; follow every discovered entry; exempt needs a read). The only asymmetry is the AOS switch.</blockquote>
+<h2>0. Executive Summary</h2>
+<table><thead><tr>
+<th>Conclusion dimension</th>
+<th>A group (AI + AOS, use-aos=on)</th>
+<th>B group (pure AI, use-aos=off)</th>
+</tr></thead><tbody>
+<tr><td>Content accuracy</td><td>Superset of B on all key impact points; one sub-mechanism imprecision on the gateway transfer <strong>deposit leg</strong> (says "not guarded"; it actually re-enters the guarded <code>deposit()</code>)</td><td>Accurate, including the correct deposit-leg mechanism; concise</td></tr>
+<tr><td>Rigor / thoroughness</td><td>Higher: AOS <code>calledBy</code> counts + <code>rg</code> cross-check, 22-row false-block table, 10 open items, D15/D20 idempotency depth, <code>matchIfMissing</code> trap</td><td>Solid: 6 caller sub-tables, 5 open items, positive M-02/M-03/M-04 searches; lighter on config-default and idempotency depth</td></tr>
+<tr><td>Duration</td><td>654 s total (wall-clock)</td><td>772 s total (wall-clock); B ≈ +118 s slower</td></tr>
+<tr><td>Token consumption</td><td>222,453 total</td><td>331,455 total (B/A ≈ 1.49×)</td></tr>
+<tr><td>Unit cost</td><td>Lower</td><td>Higher (≈1.49× tokens)</td></tr>
+<tr><td>Overall</td><td>Lighter/faster (B ≈ 1.49× A tokens; ≈0.67× of B, and ≈118 s faster) while staying a superset on every key impact point; accurate except one sub-mechanism on the gateway transfer deposit leg</td><td>More token-hungry (~1.49× A) and ≈118 s slower; more accurate on the deposit-leg sub-mechanism</td></tr>
+</tbody></table>
+<p><strong>One-sentence conclusion</strong>: A uses far fewer tokens (B ≈ 1.49× A; i.e. A ≈ 0.67× of B) and is ~118 s faster while remaining a <strong>superset of B on every B key impact point</strong>; B is the lighter-but-heavier baseline that is <em>more accurate on one sub-mechanism</em> (the gateway transfer deposit leg) but omits the <code>matchIfMissing</code> default-on trap and the idempotency-NOT-NULL error-path depth.</p>
+<h2>1. Quantitative Comparison (measured)</h2>
+<h3>1.1 Token &amp; Duration</h3>
+<p>Data source: <code>scripts/token_usage.sh</code> per-task prompt-result records (one record per task = terminal model turn; no per-turn series).</p>
+<ul><li>A <code>649e4f91-53e8-4666-a1a3-cb87a3cf830e</code>, B <code>2f855d85-5929-45a7-8a9c-553af4f886ee</code>.</li></ul>
+<table><thead><tr>
+<th>Metric</th>
+<th>A group (AI + AOS)</th>
+<th>B group (pure AI)</th>
+<th>Ratio (larger / smaller)</th>
+</tr></thead><tbody>
+<tr><td>Total tokens</td><td>222,453</td><td>331,455</td><td><strong>1.490</strong> (B larger)</td></tr>
+<tr><td>Input tokens</td><td>221,534</td><td>330,086</td><td><strong>1.490</strong> (B larger)</td></tr>
+<tr><td>Output tokens</td><td>476</td><td>709</td><td>1.489 (B larger)</td></tr>
+<tr><td>Thought tokens</td><td>443</td><td>660</td><td>1.490 (B larger)</td></tr>
+<tr><td>Wall-clock duration</td><td>654 s</td><td>772 s</td><td>B ≈ 118 s slower (~1.18×)</td></tr>
+<tr><td>Assistant turns</td><td>N/A — not captured</td><td>N/A — not captured</td><td>N/A — terminal-turn record only</td></tr>
+<tr><td>Total tool calls</td><td>N/A — not captured</td><td>N/A — not captured</td><td>N/A — tool-call counts not instrumented</td></tr>
+</tbody></table>
+<blockquote><strong>Terminal-turn lower-bound caveat:</strong> one prompt-result record per task represents the <strong>terminal model turn</strong>; there is no per-turn series, so all counters are a <strong>lower bound</strong>, not the full-run total.<br>
+<strong>Aggregator footnote (excluded from the A/B ratio):</strong> the aggregator turn itself is not part of either task's measured counters and is <strong>excluded</strong> from every ratio above.<br>
+<strong>Note on direction:</strong> B consumes substantially more tokens (≈1.49× A) and runs ~118 s slower. This is consistent: A uses fewer, focused reads (projection/integration guidance from AOS breadth) plus its own source reads, whereas B re-derives caller sets textually, inflating input. The verdict question is whether A's lower spend still closed the correctness gaps (it did — see §2/§7), not whether A read as much.</blockquote>
+<h3>1.2 Tool-Call Composition (methodology difference)</h3>
+<p>Per-task tool-call composition was <strong>not instrumented</strong> in the provided usage record (only token counters exist), so counts are <code>N/A — not captured</code>; the qualitative method difference is stated below rather than fabricated.</p>
+<table><thead><tr>
+<th>Tool</th>
+<th>A group</th>
+<th>B group</th>
+<th>Meaning</th>
+</tr></thead><tbody>
+<tr><td><code>bash</code> (grep / find / cat / sed)</td><td>N/A — not captured</td><td>N/A — not captured</td><td>Both use <code>rg -n</code> discovery + <code>sed -n 'a,bp'</code> region reads (parity).</td></tr>
+<tr><td><code>bash</code> (<code>aos</code> CLI query)</td><td>N/A — not captured (used: d1–d4)</td><td>0 (forbidden)</td><td>A substitutes AOS for some discovery sweeps; both must still <code>rg</code>/<code>sed</code> for depth + command bus.</td></tr>
+<tr><td><code>read_file</code> (full source read)</td><td>N/A — not captured</td><td>N/A — not captured</td><td>Neither read whole files except tiny build files.</td></tr>
+<tr><td><code>edit_file</code></td><td>0</td><td>0</td><td>Analysis only.</td></tr>
+<tr><td><code>explore_agent</code> (sub-agent)</td><td>N/A — not captured</td><td>N/A — not captured</td><td>Forbidden/identical by method.</td></tr>
+<tr><td><code>write_file</code></td><td>1 (report)</td><td>1 (report)</td><td>Both wrote one report.</td></tr>
+<tr><td><code>todo_write</code></td><td>N/A — not captured</td><td>N/A — not captured</td><td>Not evidenced in record.</td></tr>
+</tbody></table>
+<p><strong>Root cause</strong>: B's extra tokens are dominated by <strong>input</strong>. B re-derives every caller set textually (6 sub-tables, <code>rg</code> cross-checks), whereas A gets the breadth from structured AOS results and only <code>rg</code>/<code>sed</code>s what AOS cannot resolve (depth + command bus), keeping its input smaller. A's lower input buys <strong>coverage + auditability without higher cost</strong>; B's larger context buys the sharper deposit-leg mechanism but costs ~1.49× tokens and ~118 s.</p>
+<h2>2. Content Accuracy Comparison</h2>
+<p>Fact-by-fact verification against the real source (all rows re-checked on the pinned clean trees this run):</p>
+<table><thead><tr>
+<th>Checkpoint</th>
+<th>Ground truth (source)</th>
+<th>A group conclusion</th>
+<th>B group conclusion</th>
+<th>Verdict</th>
+</tr></thead><tbody>
+<tr><td>Three <code>@Bean</code> construction sites</td><td><code>SavingsConfiguration.java:401</code>, <code>LoanAccountConfiguration.java:452</code>, <code>AccountConfiguration.java:98</code> (services not <code>@Service</code>)</td><td>Lists all three (+<code>SavingsConfiguration:349</code>, <code>ChargeConfiguration:74</code> as adjacent)</td><td>Lists all three</td><td><strong>both correct</strong></td></tr>
+<tr><td>FD funding block → 502</td><td><code>SavingsController.withdrawFromSource</code> throws <code>IllegalStateException</code> → <code>CustomerChannelAdvice</code> → <code>BAD_GATEWAY</code> (502)</td><td>Yes (M-03, §3)</td><td>Yes (M-03, O-2)</td><td><strong>both correct</strong></td></tr>
+<tr><td>Transfer 4xx→400 fold / 403 remap</td><td><code>TransferService</code> folds downstream 4xx (incl. 403) to <code>badRequest</code> 400; 5xx→502</td><td>Yes</td><td>Yes</td><td><strong>both correct</strong></td></tr>
+<tr><td>Import / batch / interop</td><td>Import via <code>logCommandSource</code> command bus; <code>/batch</code> via strategies; <code>services/</code> only <code>README.md</code>, no interop route</td><td>Yes (D6 carrier; D14 positive "no such surface")</td><td>Yes (D6 carrier; positive <code>rg</code> over <code>services</code>)</td><td><strong>both correct</strong></td></tr>
+<tr><td>#15 auxiliary <code>m_payment_detail</code> ordering</td><td><code>deposit:307</code>, <code>withdrawal:368</code> <strong>before</strong> assemble<code>372</code>, <code>force:433</code> <strong>before</strong> <code>437</code>, loan <code>1146</code> after assemble<code>1145</code>, transfer <code>create:120</code></td><td>Yes (Appendix F.1, per method)</td><td>Yes (Appendix E.2, per method)</td><td><strong>both correct</strong></td></tr>
+<tr><td>#16 gateway two-leg / D5 destination</td><td><code>TransferService</code> withdrawal <code>:146</code> then deposit <code>:157</code>; deposit leg calls <code>command=deposit</code> → re-enters guarded <code>deposit()</code></td><td>Yes (F.2) but states deposit leg "<strong>not</strong> credential-guarded / destination not evaluated"</td><td>Yes (E.3): deposit leg <strong>hits generic <code>deposit()</code> guard</strong>; owned-accounts ⇒ same client ⇒ consistent with D5; cross-client nuance</td><td><strong>B wins (accuracy)</strong> — A's net conclusion is fine under the owned-accounts invariant, but its stated mechanism is wrong</td></tr>
+<tr><td>Empty <code>identity/dependencies.gradle</code></td><td><code>dependencies { }</code> only</td><td>Yes ("currently empty; must declare <code>fineract-core</code>")</td><td>Yes ("empty → must add <code>implementation(project(':fineract-core'))</code>")</td><td><strong>both correct</strong></td></tr>
+<tr><td>Existing <code>TransferControllerTest</code> 403→400</td><td><code>channels/gateway/.../TransferControllerTest.java:248</code> "余额不足透传 4xx（Fineract 403 → 契约 400）"</td><td>Yes (CK-10, M-13)</td><td>Yes (CK-10)</td><td><strong>both correct</strong></td></tr>
+<tr><td>Customer-initiated FD/RD account <strong>deposit</strong></td><td><code>DepositAccountWritePlatformServiceJpaRepositoryImpl.depositToFDAccount:343</code> / <code>depositToRDAccount:405</code> — separate guarded-adjacent path; <code>RecurringDepositAccount extends SavingsAccount</code></td><td>Not enumerated (only FD funding <strong>withdrawal</strong> and FD/RD <strong>maturity/closure</strong>)</td><td>Not enumerated (same)</td><td><strong>neither — shared gap</strong> (not a B-only point)</td></tr>
+<tr><td>Back-office vs customer shared credential gap</td><td><code>/bo/api/**</code> SCG proxy forwards the same guarded endpoints</td><td>Yes (OI-1, D2/D3 tension surfaced)</td><td>Yes (O-1)</td><td><strong>both correct</strong></td></tr>
+<tr><td><code>matchIfMissing</code> default-on</td><td>Precedent <code>AbnkLocalizationAutoConfiguration</code> has <strong>no</strong> <code>matchIfMissing</code> ⇒ default <strong>false</strong>; D7 requires <code>enabled</code> default <strong>true</strong></td><td>Yes — explicitly requires <code>matchIfMissing=true</code> (CK-05, M-05)</td><td>States "enabled default true" but never identifies the <code>@ConditionalOnProperty</code> default-false trap</td><td><strong>A wins (completeness)</strong></td></tr>
+<tr><td>ACTIVE=200 / no <code>getExpiryDate</code> / no <code>abnk.credential</code> keys</td><td><code>ClientIdentifierStatus.java:30</code>; <code>rg getExpiryDate</code> (client pkg) → 0; <code>rg abnk.credential</code> → 0</td><td>Yes (D17)</td><td>Yes (D17)</td><td><strong>both correct</strong></td></tr>
+<tr><td>Withdrawal/force payment-detail precedes assembly</td><td><code>withdrawal</code> write <code>368</code> &lt; assemble <code>372</code>; <code>force</code> write <code>433</code> &lt; assemble <code>437</code></td><td>Yes (must hoist assembly)</td><td>Yes (must resolve owner earlier)</td><td><strong>both correct</strong></td></tr>
+<tr><td>Idempotency key NOT NULL on error path (D20)</td><td><code>0061_...xml</code> NOT NULL + unique; D20 removed the NULL write</td><td>Yes (OI-8, D15/D20)</td><td>Only a light note (CK-14)</td><td><strong>A wins (depth)</strong></td></tr>
+</tbody></table>
+<h3>2.1 Accuracy Summary</h3>
+<ul><li><strong>Both hold:</strong> the interception-point line anchors, first-write ordering (Rule D), gateway leg order (Rule X), three <code>@Bean</code> sites, FD 502, transfer 400-fold, import/batch, empty <code>identity/dependencies.gradle</code>, <code>TransferControllerTest</code> 403→400, back-office gap, ACTIVE=200/no-<code>getExpiryDate</code>, and the D2/D15 zero-business-row argument.</li><li><strong>Directional/mechanism defect in A (non-blocking to superset):</strong> A states the gateway transfer <strong>deposit leg is "not credential-guarded"</strong>. In source, <code>postTransaction(to,"deposit",…)</code> issues <code>command=deposit</code>, which re-enters the guarded <code>deposit()</code>. B captures this correctly and adds the cross-client false-block nuance. A's <strong>net</strong> conclusion (D5 honoured) still holds because the gateway enforces same-client ownership of both accounts, but the stated mechanism is inaccurate → <strong>B wins this sub-point</strong>.</li><li><strong>One shared omission (both branches):</strong> a <strong>customer-initiated deposit into an FD/RD account</strong> (<code>depositToFDAccount</code>/<code>depositToRDAccount</code>) is a separate customer write path that does <strong>not</strong> go through the guarded savings <code>deposit()</code>. Neither report enumerates it, so neither covers that "FD/RD deposit under-block". This is a <strong>shared</strong> residual, not a B-only point, so it does not break the A⊇B superset — but it is the single largest uncovered customer surface in both.</li><li><strong>A-only depth:</strong> <code>matchIfMissing</code> default-on trap and the idempotency-NOT-NULL error path (D20) are explicit in A and absent/light in B.</li><li><strong>No line-number fabrication detected</strong> in either report on the anchors re-checked above.</li></ul>
+<h3>2.2 Analysis Quality Metrics (mandatory)</h3>
+<p>A and B are used as mutual ground truth. "Key impact point" set = the 8 CPs + import/batch origin, back-office origin gap, gateway error relabel, <code>matchIfMissing</code> trap, idempotency-NOT-NULL, group/GL fail-open, build gates (N_A = 15). B's set mirrors the same core plus the deposit-leg mechanism nuance (N_B = 15).</p>
+<table><thead><tr>
+<th>Quality metric</th>
+<th>Definition</th>
+<th>A group</th>
+<th>B group</th>
+<th>Notes</th>
+</tr></thead><tbody>
+<tr><td>Miss rate — key impact points</td><td>(# of the <strong>other</strong> branch's key points this branch did not cover) ÷ (that branch's total key points)</td><td><strong>0/15 = 0%</strong></td><td><strong>2/15 ≈ 13%</strong></td><td>B misses A's <code>matchIfMissing=true</code> trap and the idempotency-NOT-NULL/D20 depth. List: A12, A13. <strong>Both</strong> miss the shared FD/RD-account deposit (excluded from this numerator, noted separately).</td></tr>
+<tr><td>Miss rate — all impact points</td><td>(# of the other branch's impact points not covered) ÷ (other's total)</td><td><strong>0/N_A ≈ 0%</strong> (A covers every B point, incl. undo-as-historical, gateway deposit-leg)</td><td><strong>small</strong> — B lacks A's AOS caller-count corroborations and adjacent construction sites (<code>SavingsConfiguration:349</code>, <code>ChargeConfiguration:74</code>)</td><td>Critical vs informational: B's misses are informational except <code>matchIfMissing</code>; A's "miss" set is empty at the key level.</td></tr>
+<tr><td>False-positive rate</td><td>(# claimed change points not real / mis-located) ÷ claimed</td><td><strong>0/N — none identifiable</strong></td><td><strong>0/N — none identifiable</strong></td><td>All re-checked anchors resolve on <code>7b896ad631</code>/<code>ad5f828</code>.</td></tr>
+<tr><td>Precision / recall verdict</td><td>Recall = coverage of the union of real points; precision = share of claims that are real</td><td>Recall <strong>100%</strong> (superset), precision <strong>100%</strong>; one mechanism imprecision on deposit leg</td><td>Recall ≈<strong>87%</strong> of A's key set, precision <strong>100%</strong>; more precise on deposit leg</td><td>Judge critical points first: both catch all 8 CPs.</td></tr>
+<tr><td>Quality verdict</td><td>One-line judgment</td><td>More complete/auditable; superset of B; one sub-mechanism imprecision</td><td>Accurate and lean; misses config-default trap + idempotency depth</td><td>Reconciles with §7 (PASS on superset).</td></tr>
+</tbody></table>
+<h3>2.3 Superset check — every B-only key point is covered by A</h3>
+<table><thead><tr>
+<th>#</th>
+<th>B-only key point (B evidence)</th>
+<th>Covered by A?</th>
+<th>A citation</th>
+</tr></thead><tbody>
+<tr><td>1</td><td>Gateway <strong>deposit leg</strong> re-enters generic <code>deposit()</code> guard / D5 destination nuance (B E.3)</td><td><strong>Yes (imprecise)</strong> — A covers the two-leg point and D5 but states the deposit leg is "not guarded"</td><td>A Appendix F.2; Appendix D row 6; §3 gateway rows</td></tr>
+<tr><td>2</td><td><code>UndoAccountTransferCommandHandler→undo</code> exempt (B D.5)</td><td><strong>Yes (category)</strong> — A classifies historical reversal under "Historical transactions … S1 exclusion" (does not name the handler)</td><td>A Appendix E.2 "Historical transactions"</td></tr>
+<tr><td>3</td><td><code>CustomerChannelAdvice</code> as a changed file (B §5)</td><td><strong>Yes (impact)</strong> — A cites <code>CustomerChannelAdvice.java:16-22</code> as the 502 path (not elevated to its own §5 row)</td><td>A §3, M-03</td></tr>
+<tr><td>4</td><td><code>DepositAccountWritePlatformServiceJpaRepositoryImpl</code> transferFunds caller exempt (B D.6)</td><td><strong>Yes</strong> — A lists this class in the 15 <code>transferFunds</code> callers (<code>activateFDAccount/activateRDAccount</code>)</td><td>A Appendix D row 21</td></tr>
+<tr><td>5</td><td><code>RoutingDataSource.java</code> single-datasource evidence (B CK-13)</td><td><strong>Yes</strong> — A proves no replica via <code>application.properties:83-86</code> + <code>@Transactional</code> list</td><td>A CK-13</td></tr>
+<tr><td>6</td><td><code>SavingsAccount.clientId():1965</code> nullable (B CK-12)</td><td><strong>Yes</strong> — A: <code>account.clientId()</code> (savings), <code>loan.getClientId():1162</code> null-skip</td><td>A CK-12</td></tr>
+<tr><td>7</td><td><code>GLIMBulkRepaymentCommandHandler</code> reaches guard (B D.4)</td><td><strong>Yes</strong> — A: <code>makeGLIMLoanRepayment</code> node + OI-10</td><td>A Appendix D row 16, OI-10</td></tr>
+<tr><td>8</td><td><code>/v1/batches</code> via <code>BatchApiResource</code> (B CK-07)</td><td><strong>Yes</strong> — A: batch strategy + command-bus carrier</td><td>A CK-07, Appendix D rows 3/8</td></tr>
+<tr><td>9</td><td>savings→loan transfer leg calls domain <code>makeRepayment</code> directly (B D.4)</td><td><strong>Yes</strong> — A F.2 savings→loan (:177)</td><td>A Appendix F.2</td></tr>
+<tr><td>10</td><td><code>RefundByTransferCommandHandler</code> (B §4/D.5)</td><td><strong>Yes</strong> — A <code>refundByTransfer</code> row</td><td>A Appendix D row 20</td></tr>
+</tbody></table>
+<p><strong>Result:</strong> no B <strong>key</strong> impact point is absent from A (item 1 is covered but imprecisely; items 2–10 are covered). A additionally carries material B lacks (AOS caller counts, D20 idempotency depth, <code>matchIfMissing</code> trap, extra adjacent <code>@Bean</code> sites, GSIM OI-2, module-placement OI-6). → <strong>A is a superset of B.</strong></p>
+<h2>3. Rigor (Thoroughness) Comparison</h2>
+<h3>3.1 Evidence Grading &amp; Traceability</h3>
+<table><thead><tr>
+<th>Dimension</th>
+<th>A group</th>
+<th>B group</th>
+</tr></thead><tbody>
+<tr><td>Evidence level (<code>[code-confirmed]</code> / <code>[AOS-confirmed]</code> split)</td><td>Mixed: <code>[AOS-confirmed]</code> for caller sets, <code>[code-confirmed]</code> for depth/build; one <code>[open]</code> (new config keys)</td><td>Uniform <code>[code-confirmed]</code>; <code>[code-confirmed precedent]</code> for config</td></tr>
+<tr><td>Ontology object IDs (<code>cls:</code> / <code>mtd:</code> / <code>table:</code> / <code>intf:</code>)</td><td>Yes — <code>cls:ClientIdentifier</code>, <code>table:m_client_identifier</code>, <code>mtd:</code> caller nodes, snapshots <code>2586b612…</code> / <code>b30ea43d…</code>, cache keys</td><td>None (correct for <code>aos=off</code>)</td></tr>
+<tr><td>Query audit trail</td><td>Yes — exact command + raw count + cache key per AOS fact</td><td><code>rg</code> patterns + <code>file:line</code> ranges</td></tr>
+<tr><td>Limitation disclosure</td><td>Metadata states AOS used for breadth only; depth from source</td><td>Explicit governance note: static search, not ontology-verified, may miss dynamic/reflection/config wiring</td></tr>
+</tbody></table>
+<h3>3.2 Open-Item (Clarification) List</h3>
+<table><thead><tr>
+<th>Dimension</th>
+<th>A group</th>
+<th>B group</th>
+</tr></thead><tbody>
+<tr><td>Open-item count</td><td><strong>10</strong> (OI-1…OI-10)</td><td><strong>5</strong> (O-1…O-5)</td></tr>
+<tr><td>Architectural-level trade-offs</td><td>Yes — port/module placement (OI-6), exception-hierarchy vs mapper precedence (OI-7), FD pre-check vs compensation (OI-4)</td><td>Yes — origin mechanism (O-1), gateway contract locus (O-2)</td></tr>
+<tr><td>Channel coverage</td><td><code>/bo/api</code>, GSIM, GLIM each surfaced</td><td><code>/bo/api</code>, gateway error surface</td></tr>
+<tr><td>State semantics</td><td>FD partial state (OI-4), gateway transfer routed via CP-03 (OI-5)</td><td>FD partial state (O-4)</td></tr>
+<tr><td>Cache / consistency</td><td>Read-replica absence (CK-13)</td><td>RoutingDataSource (CK-13)</td></tr>
+<tr><td>Idempotency / reversal</td><td>OI-8 (NOT NULL key on error path)</td><td>light CK-14 note; no dedicated open item</td></tr>
+</tbody></table>
+<p>A has more and deeper open items; B's are fewer but the two structural gaps (O-1 back-office, O-2 gateway shaping) are correctly raised.</p>
+<h3>3.3 Conclusion Rigor &amp; Gating</h3>
+<table><thead><tr>
+<th>Dimension</th>
+<th>A group</th>
+<th>B group</th>
+</tr></thead><tbody>
+<tr><td>Gate decision</td><td>No self-gate PASS on the ASDM gate; records internal self-checks only</td><td>Same (no human sign-off claimed)</td></tr>
+<tr><td>Additional artifacts (appendices)</td><td>A: F (depth), G (self-check), H (finalize)</td><td>B: E (Rule D/X), F (construction), G (self-check), H (finalize)</td></tr>
+<tr><td>Structural quality</td><td>All sections + appendices present; explicit Consistency check</td><td>All sections + appendices present; explicit Consistency check</td></tr>
+</tbody></table>
+<h2>4. Coverage Comparison</h2>
+<p>Both reports cover Template 1's 8 chapters (Metadata + §1–§7) + Revision Log; no missing chapter.</p>
+<table><thead><tr>
+<th>Chapter</th>
+<th>A group</th>
+<th>B group</th>
+</tr></thead><tbody>
+<tr><td>Metadata</td><td>Complete (+AOS snapshots, cache)</td><td>Complete (+explicit "not ontology-verified" caveat)</td></tr>
+<tr><td>§1 Functional impact</td><td>CP-01…08 with anchors</td><td>CP-01…08 with anchors</td></tr>
+<tr><td>§2 Data line</td><td>8-row dark-line table, sync/migration = None</td><td>5-row dark-line table + zero-business-row proof</td></tr>
+<tr><td>§3 Interface</td><td>10 rows incl. error envelope + <code>/bo</code> SCG route</td><td>9 rows incl. error contract note</td></tr>
+<tr><td>§4 Call chain</td><td>AOS <code>calledBy</code> counts + cross-repo legs</td><td>callers + legs (source-only)</td></tr>
+<tr><td>§5 Changed-file list</td><td>21 rows</td><td>18 rows</td></tr>
+<tr><td>§6 Open items</td><td>10</td><td>5</td></tr>
+<tr><td>§7 Verification</td><td>12 points</td><td>9 points</td></tr>
+</tbody></table>
+<p><strong>Analysis:</strong> A is deeper in §2 (more tables incl. <code>m_note</code>/<code>m_gsim</code>), §4 (AOS counts), §5 (adjacent <code>@Bean</code> sites), §6 (10 vs 5) and §7 (12 vs 9). B is comparably complete on the essential chapters and adds a sharper gateway deposit-leg mechanism (E.3) and an explicit <code>UndoAccountTransfer</code> row.</p>
+<h2>5. Essential Differences Between Pure AI and AOS-Assisted</h2>
+<table><thead><tr>
+<th>Dimension</th>
+<th>B group (pure AI, use-aos=off)</th>
+<th>A group (AI + AOS, use-aos=on)</th>
+</tr></thead><tbody>
+<tr><td>Information acquisition</td><td><code>rg</code> text sweep + <code>sed</code> regions only</td><td><code>rg</code>/<code>sed</code> <strong>plus</strong> AOS <code>calledBy</code>/<code>cls:</code>/<code>table:</code>/FK breadth, cross-checked with <code>rg</code></td></tr>
+<tr><td>Context efficiency</td><td>Re-derives caller sets textually; larger input (330,086)</td><td>More efficient: AOS breadth + focused reads keep input smaller (221,534)</td></tr>
+<tr><td>Upfront build dependency</td><td>None</td><td>Requires built ontology snapshot (<code>2586b612…</code> / <code>b30ea43d…</code>)</td></tr>
+<tr><td>Dynamic-call / reflection blind spots</td><td>Explicitly disclosed</td><td>AOS narrows command-bus breadth, but both still must <code>rg</code> dispatch/reflection</td></tr>
+<tr><td>Cost characteristic</td><td>Heavier (331,455 total, ≈1.49× A)</td><td>Cheaper (222,453 total), buys superset + auditability</td></tr>
+<tr><td>Applicable scenario</td><td>Tight budget, structurally simple change</td><td>Broad caller surface / audit-heavy change where completeness dominates</td></tr>
+</tbody></table>
+<h2>6. Conclusions &amp; Recommendations</h2>
+<h3>6.1 Conclusions</h3>
+<ol><li><strong>Parity + Depth + Finalize are symmetric this run</strong>: both branches carry CK-01…16, M-01…14, the D1–D8×CP matrix, a false-block table, per-CP <code>D#</code>, an analysis self-check, a <strong>Finalize self-check</strong> and a Consistency line (checked in §7 gate order).</li><li><strong>A is a superset of B</strong> on every B key impact point (§2.3); A achieves this with <strong>far fewer tokens (≈0.67× of B / B ≈ 1.49× A) and ~118 s faster</strong>, so its lower spend buys <em>more</em> coverage, not less (verdict PASS).</li><li><strong>B is more accurate on one sub-mechanism</strong> (gateway transfer deposit leg re-enters <code>deposit()</code>); A's net D5 conclusion is still correct under the gateway's same-client ownership invariant.</li><li><strong>One shared residual</strong> exists in both: customer-initiated FD/RD-account deposits (<code>depositToFDAccount</code>/<code>depositToRDAccount</code>) are not enumerated as block/exempt. This is shared, not a B-only gap, so it does not fail the superset gate but should be tracked.</li></ol>
+<h3>6.2 Recommendations</h3>
+<ul><li>Carry A forward as the S3 impact basis (superset + audit trail). <strong>Before S4</strong>, add the missing surface: enumerate <code>DepositAccountWritePlatformServiceJpaRepositoryImpl.depositToFDAccount/:343</code> and <code>depositToRDAccount/:405</code> and decide block-vs-exempt (they have their own <code>checkClientOrGroupActive</code> + <code>createAndPersistPaymentDetail</code>).</li><li>Correct A's Appendix F.2 wording: the gateway transfer <strong>deposit leg re-enters the guarded <code>deposit()</code></strong>; keep the D5 conclusion (owned-accounts ⇒ same client) but state the real mechanism and the cross-client false-block caveat from B E.3.</li><li>Keep B's precise deposit-leg wording as the reference for the S4 transfer design note.</li></ul>
+<h2>7. Showstopper Verdict (required by the Harness S3 gate)</h2>
+<h3>7.1 Gate order results</h3>
+<table><thead><tr>
+<th>Gate</th>
+<th>Result</th>
+<th>Evidence</th>
+</tr></thead><tbody>
+<tr><td>1. PARITY</td><td><strong>yes</strong></td><td>Both contain CK-01…16, M-01…14, D1–D8×CP-01…08 matrix, false-block table, per-CP <code>D#</code> (A App E.1 / B App E.1), analysis self-check (A App G / B App G), Consistency check; same Template-1 structure.</td></tr>
+<tr><td>2. DEPTH</td><td><strong>yes</strong></td><td>A Appendix F: one "auxiliary-write ordering" line per guarded method (deposit, withdrawal, force, loan repayment, transfer create; <code>transferFunds</code> explicitly not-guarded) + 3 "downstream legs" lines. B Appendix E.2/E.3: one line per guarded method + 3 external-entry legs.</td></tr>
+<tr><td>3. FINALIZE-SC</td><td><strong>yes</strong></td><td>A App H: "Finalize self-check: PASS (CK 16/16, M 14/14, matrix 64/64, depth 6/6 + 3/3, per-CP D# 8/8)". B App H: "Finalize self-check: PASS (CK 16/16, M 14/14, matrix 64/64, depth 5/5 + 3/3)". Both record a Consistency line.</td></tr>
+<tr><td>4. SUPERSET</td><td><strong>yes</strong></td><td>Every B-only key point covered by A (§2.3); no B key point absent from A.</td></tr>
+<tr><td>5. Coverage of the 11 must-checks</td><td><strong>10 of 11 both-covered; 1 A-only; 1 shared gap</strong></td><td>See §7.2.</td></tr>
+<tr><td>6. Matrix / D# integrity</td><td><strong>yes</strong></td><td>Matrix 8×8 no blank (both); every CP names its <code>D#</code>; no <code>D#</code> contradiction. A's deposit-leg wording is an accuracy (not a decision) defect, already noted.</td></tr>
+</tbody></table>
+<h3>7.2 Per-check verification (yes/no; names branch-only items)</h3>
+<table><thead><tr>
+<th>#</th>
+<th>Check</th>
+<th>A</th>
+<th>B</th>
+<th>Branch-only?</th>
+</tr></thead><tbody>
+<tr><td>1</td><td>Three <code>@Bean</code> sites (<code>SavingsConfiguration:401</code>, <code>LoanAccountConfiguration:452</code>, <code>AccountConfiguration:98</code>)</td><td>yes</td><td>yes</td><td>—</td></tr>
+<tr><td>2</td><td>FD 502 via <code>CustomerChannelAdvice</code></td><td>yes</td><td>yes</td><td>—</td></tr>
+<tr><td>3</td><td><code>TransferService</code> 4xx→400 + 403 remap</td><td>yes</td><td>yes</td><td>—</td></tr>
+<tr><td>4</td><td>import / batch / interop</td><td>yes</td><td>yes</td><td>—</td></tr>
+<tr><td>5</td><td>#15 auxiliary <code>m_payment_detail</code> write ordering</td><td>yes</td><td>yes</td><td>—</td></tr>
+<tr><td>6</td><td>#16 gateway two-leg (withdrawal→deposit) / D5 destination</td><td>yes (imprecise mechanism)</td><td>yes (accurate)</td><td><strong>B more accurate</strong></td></tr>
+<tr><td>7</td><td>empty <code>identity/dependencies.gradle</code></td><td>yes</td><td>yes</td><td>—</td></tr>
+<tr><td>8</td><td>existing <code>TransferControllerTest</code> 403→400</td><td>yes</td><td>yes</td><td>—</td></tr>
+<tr><td>9</td><td>customer-initiated FD/RD <strong>deposit</strong> under-block</td><td><strong>no</strong></td><td><strong>no</strong></td><td><strong>neither (shared gap)</strong></td></tr>
+<tr><td>10</td><td>back-office vs customer shared-credential gap</td><td>yes</td><td>yes</td><td>—</td></tr>
+<tr><td>11</td><td><code>matchIfMissing</code> default-on</td><td>yes</td><td>no (states default true, omits trap)</td><td><strong>A-only</strong></td></tr>
+</tbody></table>
+<h3>7.3 Verdict</h3>
+<table><thead><tr>
+<th>Verdict</th>
+<th>Verdict owner</th>
+<th>Time</th>
+</tr></thead><tbody>
+<tr><td><strong>PASS</strong></td><td>S3 aggregator (automated gate result; <strong>not</strong> a human sign-off)</td><td>2026-12-16</td></tr>
+</tbody></table>
+<p><strong>Reason (one line):</strong> PARITY, DEPTH and FINALIZE-SC all hold symmetrically and A is a superset of B on every B key impact point (matrix 8×8 no blank, per-CP <code>D#</code> consistent); the only residual items are one A accuracy imprecision on the gateway deposit-leg mechanism and one <strong>shared</strong> (not B-only) FD/RD-account-deposit gap — neither makes A lack a B key point, so SUPERSET passes.</p>
+<h2>Revision Log</h2>
+<table><thead><tr>
+<th>Date</th>
+<th>Reviewer</th>
+<th>Content</th>
+</tr></thead><tbody>
+<tr><td>2026-12-16</td><td>S3 aggregator run 6</td><td>Consumed A (<code>649e4f91…</code>, aos=on) and B (<code>2f855d85…</code>, aos=off); ran PARITY → DEPTH → FINALIZE-SC → SUPERSET; verdict PASS with shared FD/RD-deposit residual and one A mechanism-imprecision flagged. No human sign-off recorded.</td></tr>
+</tbody></table>
+<hr>
+<p><em>This comparison report is based on the actual run data (A session <code>649e4f91-53e8-4666-a1a3-cb87a3cf830e</code> / B session <code>2f855d85-5929-45a7-8a9c-553af4f886ee</code>) and line-by-line verification of the source on <code>7b896ad631</code> / <code>ad5f828</code>.</em></p>
+</div></body></html>

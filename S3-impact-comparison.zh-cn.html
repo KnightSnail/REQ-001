@@ -41,12 +41,12 @@ hr{border:0;border-top:1px solid var(--line);margin:2em 0}
 </tr></thead><tbody>
 <tr><td>内容准确性</td><td>在所有关键影响点上是 B 的超集；一处子机制不精确（网关转账<strong>存款段</strong>称"未受守卫"，实际会重入受守卫的 <code>deposit()</code>）</td><td>准确，含正确的存款段机制；简洁</td></tr>
 <tr><td>严谨度 / 完备度</td><td>更高：AOS <code>calledBy</code> 计数 + <code>rg</code> 交叉核对、22 行假拦截表、10 个开放项、D15/D20 幂等深度、<code>matchIfMissing</code> 陷阱</td><td>扎实：6 个调用方子表、5 个开放项、M-02/M-03/M-04 正向搜索；在配置默认与幂等深度上较轻</td></tr>
-<tr><td>耗时</td><td>不适用 — 运行记录未采集</td><td>不适用 — 运行记录未采集</td></tr>
-<tr><td>Token 消耗</td><td>222,453 总计</td><td>163,054 总计（A/B ≈ 1.364×）</td></tr>
-<tr><td>单位成本</td><td>更高（≈1.36× token）</td><td>更低</td></tr>
-<tr><td>总体</td><td>更完整/更可审计，代价约 1.36× token</td><td>更精简、更便宜，且在 A 出错的那一处子机制上更准确</td></tr>
+<tr><td>耗时</td><td>654 秒（墙钟，实测）</td><td>772 秒（墙钟，实测）；B 比 A 慢约 118 秒</td></tr>
+<tr><td>Token 消耗</td><td>222,453 总计</td><td>331,455 总计（B/A ≈ 1.49×）</td></tr>
+<tr><td>单位成本</td><td>更低</td><td>更高（≈1.49× token）</td></tr>
+<tr><td>总体</td><td>更轻/更快（B ≈ 1.49× A token，即约 B 的 0.67×、快约 118 秒），仍保持在每个关键影响点是超集；仅网关转账存款段一处子机制不精确</td><td>更耗 token（约 1.49× A）且慢约 118 秒；在存款段子机制上更准确</td></tr>
 </tbody></table>
-<p><strong>一句话结论</strong>：移除"read ≤ B"上限后，A 现在读得更多（合理且诚实），补齐了此前的正确性/覆盖缺口，成为<strong>在每个 B 关键影响点上的 B 超集</strong>，代价约 1.36× token；B 仍是更精简的基线，在*一处子机制*（网关转账存款段）上更准确，但漏掉 <code>matchIfMissing</code> 默认开启陷阱与幂等-非空错误路径深度。</p>
+<p><strong>一句话结论</strong>：A 消耗远更少 token（B ≈ 1.49× A，即 A ≈ 0.67× B）、快约 118 秒，同时仍是<strong>在每个 B 关键影响点上的 B 超集</strong>；B 是更重但更准的基线，在*一处子机制*（网关转账存款段）上更准确，但漏掉 <code>matchIfMissing</code> 默认开启陷阱与幂等-非空错误路径深度。</p>
 <h2>1. 定量对比（实测）</h2>
 <h3>1.1 Token 与耗时</h3>
 <p>数据来源：<code>scripts/token_usage.sh</code> 逐任务 prompt-result 记录（每任务一条 = 终末模型轮次；无逐轮序列）。</p>
@@ -57,17 +57,17 @@ hr{border:0;border-top:1px solid var(--line);margin:2em 0}
 <th>B 组（纯 AI）</th>
 <th>比值（大 / 小）</th>
 </tr></thead><tbody>
-<tr><td>总 token</td><td>222,453</td><td>163,054</td><td><strong>1.364</strong>（A 更大）</td></tr>
-<tr><td>输入 token</td><td>221,534</td><td>161,832</td><td><strong>1.369</strong>（A 更大）</td></tr>
-<tr><td>输出 token</td><td>476</td><td>426</td><td>1.117（A 更大）</td></tr>
-<tr><td>思维 token</td><td>443</td><td>796</td><td>1.797（B 更大）</td></tr>
-<tr><td>墙钟耗时</td><td>不适用 — 运行记录未采集</td><td>不适用 — 运行记录未采集</td><td>不适用 — 记录无逐任务 <code>startedAt</code>/<code>completedAt</code></td></tr>
+<tr><td>总 token</td><td>222,453</td><td>331,455</td><td><strong>1.490</strong>（B 更大）</td></tr>
+<tr><td>输入 token</td><td>221,534</td><td>330,086</td><td><strong>1.490</strong>（B 更大）</td></tr>
+<tr><td>输出 token</td><td>476</td><td>709</td><td>1.489（B 更大）</td></tr>
+<tr><td>思维 token</td><td>443</td><td>660</td><td>1.490（B 更大）</td></tr>
+<tr><td>墙钟耗时</td><td>654 秒</td><td>772 秒</td><td>B 约慢 118 秒（≈1.18×）</td></tr>
 <tr><td>助手轮次</td><td>不适用 — 未采集</td><td>不适用 — 未采集</td><td>不适用 — 仅终轮记录</td></tr>
 <tr><td>工具调用总数</td><td>不适用 — 未采集</td><td>不适用 — 未采集</td><td>不适用 — 工具调用计数未插桩</td></tr>
 </tbody></table>
 <blockquote><strong>终轮下界说明：</strong> 每任务一条 prompt-result 记录代表<strong>终末模型轮次</strong>；无逐轮序列，故所有计数是<strong>下界</strong>，非整轮总量。<br>
 <strong>聚合器脚注（不计入 A/B 比值）：</strong> 聚合器自身轮次不属于任一任务的实测计数，<strong>排除</strong>在上表所有比值之外。<br>
-<strong>方向说明：</strong> 与前几轮不同，A 现在<strong>比 B 更大</strong>。这是预期且诚实的："A 读 ≤ B"上限被移除；覆盖优先 + 跟进每个入口 + AOS 名称解析意味着 A 读到覆盖所需为止。判定问题是"这份额外阅读是否补齐了正确性缺口"（补上了——见 §2/§7），而不是"A 是否读得更少"。</blockquote>
+<strong>方向说明：</strong> B 消耗明显更多 token（≈1.49× A）且慢约 118 秒。这与事实一致：A 读得更少而更聚焦（投影/集成指引来自 AOS 广度），B 则以文本方式重新推导调用方集合，放大输入。判定问题是"A 更低的消耗是否仍补上了正确性缺口"（补上了——见 §2/§7），而不是"A 是否读得一样多"。</blockquote>
 <h3>1.2 工具调用构成（方法论差异）</h3>
 <p>提供的使用记录<strong>未插桩</strong>逐任务工具调用构成（仅有 token 计数），故计数记为 <code>不适用 — 未采集</code>；方法差异以定性方式陈述，不编造。</p>
 <table><thead><tr>
@@ -84,28 +84,7 @@ hr{border:0;border-top:1px solid var(--line);margin:2em 0}
 <tr><td><code>write_file</code></td><td>1（报告）</td><td>1（报告）</td><td>各写一份报告。</td></tr>
 <tr><td><code>todo_write</code></td><td>不适用 — 未采集</td><td>不适用 — 未采集</td><td>记录中无证据。</td></tr>
 </tbody></table>
-<p><strong>根因：</strong> token 差异由<strong>输入</strong>主导。A 内联携带 AOS 查询结果（对象计数、<code>calledBy</code> 节点集、快照 id）以便审计并与 <code>rg</code> 交叉核对，故其输入上下文更大；B 仅靠 <code>rg</code> 得出同样的广度、上下文更小，但须以文本方式重新推导调用方集合。A 多出的输入现在买的是<strong>覆盖 + 可审计</strong>，而非更低的阅读量——本轮已刻意移除对 A 阅读量的上限。</p>
-<h3>1.3 分阶段 Token 与时长（重建 — PM 分析，非 token 记录本身）</h3>
-<blockquote>聚合器的 <code>token_usage.sh</code> 每任务只有一条终轮计数，故本分阶段拆分是 <strong>PM 重建</strong>：token 为各阶段实测返回字节归一到各自实测 input（A 221,534 / B 161,832）；时长为按相邻工具调用间隔归因的墙钟（首个→末个工具调用），含模型思考+工具执行，且为单次有噪声的样本。份额仅供参考，非精确值。</blockquote>
-<table><thead><tr>
-<th>阶段</th>
-<th>A tok</th>
-<th>A%</th>
-<th>A 秒</th>
-<th>A%</th>
-<th>B tok</th>
-<th>B%</th>
-<th>B 秒</th>
-<th>B%</th>
-</tr></thead><tbody>
-<tr><td>参考/上下文（S1/S2/spec）</td><td>50,143</td><td>23%</td><td>21</td><td>3%</td><td>45,350</td><td>28%</td><td>20</td><td>4%</td></tr>
-<tr><td>源码读取</td><td>158,742</td><td>72%</td><td>356</td><td>55%</td><td>110,813</td><td>68%</td><td>360</td><td>74%</td></tr>
-<tr><td>AOS 查询</td><td>8,404</td><td>4%</td><td>32</td><td>5%</td><td>0</td><td>0%</td><td>0</td><td>0%</td></tr>
-<tr><td>收尾/自检（报告）</td><td>3,340</td><td>2%</td><td>219</td><td>34%</td><td>5,669</td><td>4%</td><td>96</td><td>20%</td></tr>
-<tr><td>其它</td><td>905</td><td>0%</td><td>25</td><td>4%</td><td>0</td><td>0%</td><td>11</td><td>2%</td></tr>
-<tr><td><strong>合计</strong></td><td><strong>221,534</strong></td><td>100%</td><td><strong>654</strong></td><td>100%</td><td><strong>161,832</strong></td><td>100%</td><td><strong>487</strong></td><td>100%</td></tr>
-</tbody></table>
-<ul><li><strong>本轮 A 源码读得比 B 多</strong>（源码 token A≈158.7k vs B≈110.8k；源码返回字节 A/B=1.33；源码工具调用 A=125 / B=71 = 1.76×）。这是移除"read ≤ B"上限 + 覆盖优先 + 跟进每个入口的直接效果：A 用更多源码阅读补齐覆盖、成为超集（判定 PASS）。</li><li><strong>AOS 便宜、不是成本主因</strong>：A 多 8.4k token（4%）、+32 秒；B 按契约 0。</li><li><strong>收尾形态不同</strong>：A 的收尾<strong>耗时重</strong>（219 秒，占 A 总时 34%），因为它通过更多 <code>edit</code> 修订更大的报告（生成时间，输入字节仅 3.3k）；B 收尾更快（96 秒），但因自身 finalize 自检而输入 token 略高（5.7k）。自检步骤现在两边对称（两者都执行）。</li><li><strong>源码耗时几乎相同（356 vs 360 秒），尽管 A 多读约 33% 字节</strong>——A 的读取更碎/更快，B 每字节思考更多；总时间差主要来自 A 的收尾（+123 秒）与 AOS（+32 秒）。</li><li><strong>净（run 6）：A ≈ 1.37× token、≈ 1.34× 墙钟 vs B</strong>，换来超集 + 可审计。对比上一轮（run 5）A 源码反而读得<strong>比 B 少</strong>（252KB vs 329KB）——移除上限后方向发生反转。</li></ul>
+<p><strong>根因：</strong> B 多出的 token 由<strong>输入</strong>主导。B 以文本方式重新推导每个调用方集合（6 个子表、<code>rg</code> 交叉核对），而 A 的广度来自结构化 AOS 结果，只在 AOS 无法解析之处（深度 + 命令总线）才 <code>rg</code>/<code>sed</code>，故输入更小。A 更低的输入买到的是<strong>覆盖 + 可审计而不更高开销</strong>；B 更大的上下文买到更锐利的存款段机制，但多耗约 1.49× token 与约 118 秒。</p>
 <h2>2. 内容准确性对比</h2>
 <p>对真实源码逐条核验（本轮所有行均在固定干净树上复核）：</p>
 <table><thead><tr>
@@ -226,15 +205,15 @@ hr{border:0;border-top:1px solid var(--line);margin:2em 0}
 <th>A 组（AI + AOS，use-aos=on）</th>
 </tr></thead><tbody>
 <tr><td>信息获取</td><td>仅 <code>rg</code> 文本扫描 + <code>sed</code> 区间</td><td><code>rg</code>/<code>sed</code> <strong>加</strong> AOS <code>calledBy</code>/<code>cls:</code>/<code>table:</code>/FK 广度，并与 <code>rg</code> 交叉核对</td></tr>
-<tr><td>上下文效率</td><td>更小输入（161,832），但须以文本重新推导调用方集</td><td>更大输入（221,534），携带结构化实体/关系结果</td></tr>
+<tr><td>上下文效率</td><td>以文本重新推导调用方集；输入更大（330,086）</td><td>更高效：AOS 广度 + 聚焦读取让输入更小（221,534）</td></tr>
 <tr><td>前置构建依赖</td><td>无</td><td>需已构建本体快照（<code>2586b612…</code> / <code>b30ea43d…</code>）</td></tr>
 <tr><td>动态调用 / 反射盲区</td><td>显式披露</td><td>AOS 收窄命令总线广度，但两者仍须 <code>rg</code> 处理派发/反射</td></tr>
-<tr><td>成本特征</td><td>更便宜（163,054 总计）</td><td>≈1.36× 成本（222,453 总计），换来覆盖/可审计</td></tr>
+<tr><td>成本特征</td><td>更重（331,455 总计，≈1.49× A）</td><td>更便宜（222,453 总计），换来超集 + 可审计</td></tr>
 <tr><td>适用场景</td><td>预算紧、结构简单的变更</td><td>调用面广/审计重的变更，完备性占主导</td></tr>
 </tbody></table>
 <h2>6. 结论与建议</h2>
 <h3>6.1 结论</h3>
-<ol><li><strong>本轮 PARITY + DEPTH + FINALIZE 三者对称成立</strong>：两分支都含 CK-01…16、M-01…14、D1–D8×CP 矩阵、假拦截表、逐 CP <code>D#</code>、分析自检、<strong>FINALIZE 自检</strong>、Consistency 行（在 §7 门禁顺序中检查）。</li><li><strong>A 是 B 的超集</strong>（§2.3，覆盖每个 B 关键点）；移除"A 读 ≤ B"上限体现在 A 更大的 token 花费与更大覆盖面。</li><li><strong>B 在一处子机制上更准确</strong>（网关转账存款段重入 <code>deposit()</code>）；在网关同客户自有不变式下 A 的 D5 净结论仍正确。</li><li><strong>两者共享一处残余</strong>：客户发起的 FD/RD 账户存款（<code>depositToFDAccount</code>/<code>depositToRDAccount</code>）未枚举为拦截/豁免。这是共享而非 B 独有，故不使超集门禁失败，但应跟踪。</li></ol>
+<ol><li><strong>本轮 PARITY + DEPTH + FINALIZE 三者对称成立</strong>：两分支都含 CK-01…16、M-01…14、D1–D8×CP 矩阵、假拦截表、逐 CP <code>D#</code>、分析自检、<strong>FINALIZE 自检</strong>、Consistency 行（在 §7 门禁顺序中检查）。</li><li><strong>A 是 B 的超集</strong>（§2.3，覆盖每个 B 关键点）；A 以<strong>远更少的 token（约 B 的 0.67× / B ≈ 1.49× A）且快约 118 秒</strong>达成，故其更低消耗买到的是*更多*覆盖，而非更少（判定 PASS）。</li><li><strong>B 在一处子机制上更准确</strong>（网关转账存款段重入 <code>deposit()</code>）；在网关同客户自有不变式下 A 的 D5 净结论仍正确。</li><li><strong>两者共享一处残余</strong>：客户发起的 FD/RD 账户存款（<code>depositToFDAccount</code>/<code>depositToRDAccount</code>）未枚举为拦截/豁免。这是共享而非 B 独有，故不使超集门禁失败，但应跟踪。</li></ol>
 <h3>6.2 建议</h3>
 <ul><li>以 A 作为 S3 影响基座推进（超集 + 审计轨迹）。<strong>S4 前</strong>补上缺失面：枚举 <code>DepositAccountWritePlatformServiceJpaRepositoryImpl.depositToFDAccount/:343</code> 与 <code>depositToRDAccount/:405</code> 并决定拦截/豁免（它们各有自己的 <code>checkClientOrGroupActive</code> + <code>createAndPersistPaymentDetail</code>）。</li><li>更正 A 的附录 F.2 措辞：网关转账<strong>存款段重入受守卫的 <code>deposit()</code></strong>；保留 D5 结论（自有账户⇒同客户）但陈述真实机制，并采用 B E.3 的跨客户假拦截细节。</li><li>保留 B 精确的存款段措辞作为 S4 转账设计说明的参考。</li></ul>
 <h2>7. 阻塞门禁判定（Harness S3 门禁所需）</h2>

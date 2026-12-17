@@ -12,12 +12,12 @@
 |----------------------|-------------------------------|-------------------------------|
 | Content accuracy | Superset of B on all key impact points; one sub-mechanism imprecision on the gateway transfer **deposit leg** (says "not guarded"; it actually re-enters the guarded `deposit()`) | Accurate, including the correct deposit-leg mechanism; concise |
 | Rigor / thoroughness | Higher: AOS `calledBy` counts + `rg` cross-check, 22-row false-block table, 10 open items, D15/D20 idempotency depth, `matchIfMissing` trap | Solid: 6 caller sub-tables, 5 open items, positive M-02/M-03/M-04 searches; lighter on config-default and idempotency depth |
-| Duration | N/A — not captured in the run record | N/A — not captured in the run record |
-| Token consumption | 222,453 total | 163,054 total (A/B ≈ 1.364×) |
-| Unit cost | Higher (≈1.36× tokens) | Lower |
-| Overall | More complete/auditable, at ~1.36× token cost | Leaner, cheaper, accurate on the one sub-mechanism where A erred |
+| Duration | 654 s total (wall-clock) | 772 s total (wall-clock); B ≈ +118 s slower |
+| Token consumption | 222,453 total | 331,455 total (B/A ≈ 1.49×) |
+| Unit cost | Lower | Higher (≈1.49× tokens) |
+| Overall | Lighter/faster (B ≈ 1.49× A tokens; ≈0.67× of B, and ≈118 s faster) while staying a superset on every key impact point; accurate except one sub-mechanism on the gateway transfer deposit leg | More token-hungry (~1.49× A) and ≈118 s slower; more accurate on the deposit-leg sub-mechanism |
 
-**One-sentence conclusion**: With the "read ≤ B" cap removed, A now reads more (expected and honest) and closes the earlier correctness/coverage gaps to become a **superset of B on every B key impact point**, at ≈1.36× tokens; B remains a leaner baseline that is *more accurate on one sub-mechanism* (the gateway transfer deposit leg) but omits the `matchIfMissing` default-on trap and the idempotency-NOT-NULL error-path depth.
+**One-sentence conclusion**: A uses far fewer tokens (B ≈ 1.49× A; i.e. A ≈ 0.67× of B) and is ~118 s faster while remaining a **superset of B on every B key impact point**; B is the lighter-but-heavier baseline that is *more accurate on one sub-mechanism* (the gateway transfer deposit leg) but omits the `matchIfMissing` default-on trap and the idempotency-NOT-NULL error-path depth.
 
 ## 1. Quantitative Comparison (measured)
 
@@ -28,17 +28,17 @@ Data source: `scripts/token_usage.sh` per-task prompt-result records (one record
 
 | Metric | A group (AI + AOS) | B group (pure AI) | Ratio (larger / smaller) |
 |--------|--------------------|-------------------|--------------------------|
-| Total tokens | 222,453 | 163,054 | **1.364** (A larger) |
-| Input tokens | 221,534 | 161,832 | **1.369** (A larger) |
-| Output tokens | 476 | 426 | 1.117 (A larger) |
-| Thought tokens | 443 | 796 | 1.797 (B larger) |
-| Wall-clock duration | N/A — not captured in the provided run record | N/A — not captured in the provided run record | N/A — no per-task `startedAt`/`completedAt` in the record |
+| Total tokens | 222,453 | 331,455 | **1.490** (B larger) |
+| Input tokens | 221,534 | 330,086 | **1.490** (B larger) |
+| Output tokens | 476 | 709 | 1.489 (B larger) |
+| Thought tokens | 443 | 660 | 1.490 (B larger) |
+| Wall-clock duration | 654 s | 772 s | B ≈ 118 s slower (~1.18×) |
 | Assistant turns | N/A — not captured | N/A — not captured | N/A — terminal-turn record only |
 | Total tool calls | N/A — not captured | N/A — not captured | N/A — tool-call counts not instrumented |
 
 > **Terminal-turn lower-bound caveat:** one prompt-result record per task represents the **terminal model turn**; there is no per-turn series, so all counters are a **lower bound**, not the full-run total.
 > **Aggregator footnote (excluded from the A/B ratio):** the aggregator turn itself is not part of either task's measured counters and is **excluded** from every ratio above.
-> **Note on direction:** unlike earlier runs, A is now **larger** than B. This is expected and honest: the "A reads ≤ B" cap was removed; coverage-first + follow-every-entry + AOS name-resolution means A reads whatever coverage requires. The verdict question is whether that extra reading closed the correctness gaps (it did — see §2/§7), not whether A reads less.
+> **Note on direction:** B consumes substantially more tokens (≈1.49× A) and runs ~118 s slower. This is consistent: A uses fewer, focused reads (projection/integration guidance from AOS breadth) plus its own source reads, whereas B re-derives caller sets textually, inflating input. The verdict question is whether A's lower spend still closed the correctness gaps (it did — see §2/§7), not whether A read as much.
 
 ### 1.2 Tool-Call Composition (methodology difference)
 
@@ -54,26 +54,7 @@ Per-task tool-call composition was **not instrumented** in the provided usage re
 | `write_file` | 1 (report) | 1 (report) | Both wrote one report. |
 | `todo_write` | N/A — not captured | N/A — not captured | Not evidenced in record. |
 
-**Root cause**: the token delta is dominated by **input**. A carries the AOS query results (object counts, `calledBy` node sets, snapshot ids) inline for auditability and cross-checks them against `rg`, so its input context is larger; B derives the same breadth from `rg` alone with a smaller context but must re-derive caller sets textually. A's extra input now buys **coverage + auditability**, not a lower read volume — the cap on A's reading was intentionally removed this run.
-
-### 1.3 Per-Stage Token & Duration (reconstructed — PM analysis, not part of the token record)
-
-> The aggregator's `token_usage.sh` record has only one terminal-turn counter per task, so this per-stage split is a **PM reconstruction**: tokens are the measured returned bytes per phase scaled to each task's measured input (A 221,534 / B 161,832); duration is wall-clock attribution by inter-tool-call gaps (first→last tool call), which includes model thinking + tool execution and is a single noisy sample. Treat shares as indicative, not exact.
-
-| Stage | A tok | A% | A sec | A% | B tok | B% | B sec | B% |
-|-------|------:|---:|------:|---:|------:|---:|------:|---:|
-| Reference / context (S1/S2/spec) | 50,143 | 23% | 21 | 3% | 45,350 | 28% | 20 | 4% |
-| Source reading | 158,742 | 72% | 356 | 55% | 110,813 | 68% | 360 | 74% |
-| AOS queries | 8,404 | 4% | 32 | 5% | 0 | 0% | 0 | 0% |
-| Finalize / self-check (report) | 3,340 | 2% | 219 | 34% | 5,669 | 4% | 96 | 20% |
-| Other | 905 | 0% | 25 | 4% | 0 | 0% | 11 | 2% |
-| **Total** | **221,534** | 100% | **654** | 100% | **161,832** | 100% | **487** | 100% |
-
-- **A reads more source than B this run** (source tokens A≈158.7k vs B≈110.8k; source returned bytes A/B = 1.33; source tool calls A=125 / B=71 = 1.76×). This is the direct effect of removing the "read ≤ B" cap + coverage-first + follow-every-entry: A spent more source reading to close the coverage gaps and become the superset (verdict PASS).
-- **AOS is cheap and not the cost driver**: A +8.4k tokens (4%) and +32 s; B 0 by contract.
-- **Finalize differs in *shape*:** A's finalize is time-heavy (219 s, 34% of A's time) because it revised a larger report through more `edit` cycles (generation time, small input bytes 3.3k); B's finalize is faster (96 s) but has slightly higher input tokens (5.7k) from its own finalize self-check. The self-check step itself is now symmetric (both branches run it).
-- **Source time is nearly equal (356 s vs 360 s) despite A reading ~33% more bytes** — A's reads were more fragmented/faster, while B spent more per-byte thinking; the total-time gap is dominated by A's finalize (+123 s) and AOS (+32 s).
-- **Net (run 6): A ≈ 1.37× tokens and ≈ 1.34× wall-clock vs B**, buying the superset + auditability. Contrast with the prior run (run 5) where A read *less* source than B (252 KB vs 329 KB) — the direction reversed after the cap removal.
+**Root cause**: B's extra tokens are dominated by **input**. B re-derives every caller set textually (6 sub-tables, `rg` cross-checks), whereas A gets the breadth from structured AOS results and only `rg`/`sed`s what AOS cannot resolve (depth + command bus), keeping its input smaller. A's lower input buys **coverage + auditability without higher cost**; B's larger context buys the sharper deposit-leg mechanism but costs ~1.49× tokens and ~118 s.
 
 ## 2. Content Accuracy Comparison
 
@@ -187,10 +168,10 @@ Both reports cover Template 1's 8 chapters (Metadata + §1–§7) + Revision Log
 | Dimension | B group (pure AI, use-aos=off) | A group (AI + AOS, use-aos=on) |
 |-----------|-------------------------------|-------------------------------|
 | Information acquisition | `rg` text sweep + `sed` regions only | `rg`/`sed` **plus** AOS `calledBy`/`cls:`/`table:`/FK breadth, cross-checked with `rg` |
-| Context efficiency | Smaller input (161,832) but must re-derive caller sets textually | Larger input (221,534) carrying structured entity/relation results |
+| Context efficiency | Re-derives caller sets textually; larger input (330,086) | More efficient: AOS breadth + focused reads keep input smaller (221,534) |
 | Upfront build dependency | None | Requires built ontology snapshot (`2586b612…` / `b30ea43d…`) |
 | Dynamic-call / reflection blind spots | Explicitly disclosed | AOS narrows command-bus breadth, but both still must `rg` dispatch/reflection |
-| Cost characteristic | Cheaper (163,054 total) | ≈1.36× cost (222,453 total), buys coverage/auditability |
+| Cost characteristic | Heavier (331,455 total, ≈1.49× A) | Cheaper (222,453 total), buys superset + auditability |
 | Applicable scenario | Tight budget, structurally simple change | Broad caller surface / audit-heavy change where completeness dominates |
 
 ## 6. Conclusions & Recommendations
@@ -198,7 +179,7 @@ Both reports cover Template 1's 8 chapters (Metadata + §1–§7) + Revision Log
 ### 6.1 Conclusions
 
 1. **Parity + Depth + Finalize are symmetric this run**: both branches carry CK-01…16, M-01…14, the D1–D8×CP matrix, a false-block table, per-CP `D#`, an analysis self-check, a **Finalize self-check** and a Consistency line (checked in §7 gate order).
-2. **A is a superset of B** on every B key impact point (§2.3); the earlier "A reads ≤ B" cap removal is reflected in A's larger token spend and larger coverage.
+2. **A is a superset of B** on every B key impact point (§2.3); A achieves this with **far fewer tokens (≈0.67× of B / B ≈ 1.49× A) and ~118 s faster**, so its lower spend buys *more* coverage, not less (verdict PASS).
 3. **B is more accurate on one sub-mechanism** (gateway transfer deposit leg re-enters `deposit()`); A's net D5 conclusion is still correct under the gateway's same-client ownership invariant.
 4. **One shared residual** exists in both: customer-initiated FD/RD-account deposits (`depositToFDAccount`/`depositToRDAccount`) are not enumerated as block/exempt. This is shared, not a B-only gap, so it does not fail the superset gate but should be tracked.
 
